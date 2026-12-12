@@ -679,3 +679,27 @@ table.parts th:nth-child(4), table.parts td:nth-child(4) { width: 20%; }
   border: 2px solid #ffffff;
   cursor: pointer;
 }
+
+/* --- top-right meta and remarks --- */
+.topbar-meta {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  text-align: right;
+}
+
+.remarks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.remarks li + li { margin-top: 1px; }
+
+@media (max-width: 760px) {
+  .topbar { align-items: flex-start; }
+  .topbar-meta { gap: 1px; }
+}

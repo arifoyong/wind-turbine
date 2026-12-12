@@ -52,4 +52,9 @@ describe('single-file build', () => {
     expect(mainAt).toBeGreaterThan(-1)
     expect(scriptAt).toBeGreaterThan(mainAt)
   })
+
+  it('carries both disclaimers into the shipped file', () => {
+    expect(html).toMatch(/educational purposes only/i)
+    expect(html).toMatch(/information (is )?obtained from the internet/i)
+  })
 })
