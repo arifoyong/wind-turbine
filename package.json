@@ -1,0 +1,21 @@
+{
+  "name": "wind-turbine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Internal logistics explorer for wind turbine components",
+  "type": "module",
+  "scripts": {
+    "dev": "esbuild src/main.js --bundle --sourcemap --outfile=dist/dev.js --watch --serve=3000 --servedir=.",
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "lint": "node src/model/lint-cli.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.2.0",
+    "vitest": "^5.1.2"
+  }
+}
