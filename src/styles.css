@@ -591,3 +591,58 @@ table.parts th:nth-child(4), table.parts td:nth-child(4) { width: 20%; }
   overflow: hidden;
 }
 
+
+/* --- keyboard skip link --- */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 20;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 120ms ease;
+}
+
+.skip-link:focus { top: 12px; }
+
+/* keep the control strip on one line so it does not cover the tower base */
+.controls {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 6px 8px;
+  gap: 6px;
+}
+
+.ctl { padding: 4px 7px; font-size: 11.5px; }
+.ctl--wind input[type="range"] { width: 84px; }
+.ctl--wind output { min-width: 78px; font-size: 10.5px; }
+.ctl--play { min-width: 74px; }
+
+.detail-downstream { list-style: none; margin: 8px 0 0; padding: 0; }
+
+.detail-downstream li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(37, 49, 63, 0.7);
+}
+
+.detail-downstream li:last-child { border-bottom: 0; }
+
+.flow-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.flow-link:hover { text-decoration: underline; }
+.flow-note { color: var(--muted); font-size: 12px; }

@@ -41,7 +41,7 @@ export const parts = [
     recurrence: 'install',
     cadence: null,
     logistics: {
-      typicalSize: '~25–35 m per section; 3–4.5 m base diameter',
+      typicalSize: '~30–40 m per section; ~4–5 m base diameter',
       typicalWeight: '~50–90 t per section',
       movesAs: 'Oversize heavy-lift, sea or road',
       equipment: 'Extendable or blade-lifter trailer; port crane and site crane',
@@ -225,7 +225,7 @@ export const parts = [
   {
     id: 'nacelle-cover',
     name: 'Nacelle cover',
-    aka: ['Nacelle shell', 'Spinner cover'],
+    aka: ['Nacelle shell'],
     category: 'nacelle',
     anchor: 'nacelle-shell',
     related: ['gearbox', 'anemometry'],
@@ -324,8 +324,8 @@ export const parts = [
     category: 'nacelle',
     anchor: 'transformer',
     related: ['converter', 'power-cables'],
-    role: 'Steps the turbine’s output up to the wind farm collection voltage. It sits in the tower base or in a pad-mount beside it.',
-    location: 'Tower base or adjacent pad, depending on the platform.',
+    role: 'Steps the turbine’s output up to the wind farm collection voltage. On this platform it sits inside the nacelle.',
+    location: 'In the nacelle, behind the generator.',
     recurrence: 'install',
     cadence: null,
     logistics: {

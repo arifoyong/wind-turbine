@@ -141,9 +141,12 @@ export function createTable({ parts, onSelect = () => {}, onHover = () => {}, on
     }
   }
 
+  let renderedListKey = null
+
   const update = next => {
     const focusedId = document.activeElement?.closest?.('.row-hit')?.dataset.id ?? null
     state = { ...state, ...next }
+    const listKey = `${state.category}|${state.recurrence}`
 
     for (const button of tabButtons) {
       const count =
@@ -159,9 +162,15 @@ export function createTable({ parts, onSelect = () => {}, onHover = () => {}, on
       button.setAttribute('aria-pressed', String(button.dataset.recurrence === state.recurrence))
     }
 
-    renderRows()
-
-    if (focusedId) tbody.querySelector(`.row-hit[data-id="${focusedId}"]`)?.focus()
+    if (listKey !== renderedListKey) {
+      renderedListKey = listKey
+      renderRows()
+      if (focusedId) tbody.querySelector(`.row-hit[data-id="${focusedId}"]`)?.focus()
+    } else {
+      for (const button of tbody.querySelectorAll('.row-hit')) {
+        button.setAttribute('aria-selected', String(button.dataset.id === state.selectedId))
+      }
+    }
   }
 
   return { element, update }

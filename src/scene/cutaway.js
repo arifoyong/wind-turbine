@@ -9,6 +9,8 @@ export const EXPLODE_TARGETS = [
   'generator',
   'converter',
   'transformer',
+  'cable-loop',
+  'service-lift',
 ]
 
 const clamp01 = value => Math.min(1, Math.max(0, value))

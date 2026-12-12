@@ -14,7 +14,7 @@ import { setPartHighlight } from './scene/highlight.js'
 import { stepMotion } from './scene/motion.js'
 
 const VIEWS = {
-  whole: { position: new THREE.Vector3(214, 118, 214), target: new THREE.Vector3(0, 80, 0) },
+  whole: { position: new THREE.Vector3(214, 112, 214), target: new THREE.Vector3(0, 72, 0) },
   nacelle: { position: new THREE.Vector3(44, 124, 44), target: new THREE.Vector3(0, 112, 1) },
 }
 
@@ -48,6 +48,7 @@ const store = createStore({
   xray: false,
   exploded: false,
   labels: true,
+  yawed: false,
   windSpeed: 9,
   playing: !reduceMotion,
 })
@@ -65,6 +66,7 @@ const table = createTable({
 const detail = createDetail({
   players,
   parts,
+  onSelect: id => store.set({ selectedId: id }),
   onClose: () => closeDetail(),
 })
 
@@ -105,6 +107,12 @@ if (viewport) {
   machine = buildMachine()
   viewport.scene.add(machine.root)
   viewport.start()
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault()
+    renderNoWebgl(sceneEl, {
+      reason: 'The graphics context was lost, usually after a driver reset. Reload to restore the 3D view',
+    })
+  })
   window.addEventListener('resize', viewport.resize)
   if ('ResizeObserver' in window) new ResizeObserver(viewport.resize).observe(sceneEl)
 
@@ -126,7 +134,11 @@ if (viewport) {
   viewport.onFrame(dt => {
     const state = store.get()
 
-    motion = stepMotion(motion, dt, { windSpeed: state.windSpeed, playing: state.playing })
+    motion = stepMotion(motion, dt, {
+      windSpeed: state.windSpeed,
+      playing: state.playing,
+      yawTarget: state.yawed ? Math.PI / 2 : 0,
+    })
     machine.rotor.rotation.z = -motion.rotorAngle
     machine.yaw.rotation.y = motion.yawAngle
     for (const blade of machine.rotor.children) {
@@ -198,10 +210,12 @@ if (viewport) {
     onExplode: exploded => store.set({ exploded }),
     onXray: xray => store.set({ xray }),
     onLabels: labels => store.set({ labels }),
+    onYaw: yawed => store.set({ yawed }),
     onView: goToView,
     onReset: () => goToView('whole'),
   })
   sceneEl.append(controls.element)
+  controls.update(store.get())
   store.subscribe(state => controls.update(state))
 
   window.addEventListener('keydown', event => {
@@ -218,12 +232,23 @@ if (viewport) {
 }
 
 /* ---- state -> view ---- */
+let paintedListKey = ''
+let paintedPartId = null
+
 const render = state => {
-  table.update(state)
+  const listKey = `${state.category}|${state.recurrence}|${state.selectedId}`
+  if (listKey !== paintedListKey) {
+    table.update(state)
+    paintedListKey = listKey
+  }
 
   const selected = state.selectedId ? parts.find(part => part.id === state.selectedId) : null
-  if (selected) detail.show(selected)
-  else detail.hide()
+  if (selected) {
+    if (paintedPartId !== selected.id) detail.show(selected)
+  } else if (paintedPartId !== null) {
+    detail.hide()
+  }
+  paintedPartId = selected?.id ?? null
   document.body.dataset.selected = selected ? 'true' : 'false'
 
   selectedId = selected?.anchor ?? null

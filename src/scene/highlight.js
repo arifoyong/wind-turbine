@@ -2,6 +2,7 @@ const HIGHLIGHT = '#f5c400'
 const DIM = 0.78
 
 const meshesOf = group => {
+  if (group.userData?.meshes) return group.userData.meshes
   const meshes = []
   group.traverse(child => {
     if (child.isMesh && child.material) meshes.push(child)

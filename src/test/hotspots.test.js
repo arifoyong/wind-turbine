@@ -71,4 +71,26 @@ describe('createHotspotLayer', () => {
     layer.setLabels(false)
     expect(layer.element.dataset.labels).toBe('off')
   })
+
+  it('marks anchors hidden behind solid geometry as occluded', () => {
+    const blocker = new THREE.Mesh(
+      new THREE.BoxGeometry(300, 300, 2),
+      new THREE.MeshBasicMaterial()
+    )
+    blocker.position.set(0, 110, 40)
+    blocker.updateMatrixWorld(true)
+
+    const layer = createHotspotLayer({
+      container: document.body,
+      camera,
+      parts,
+      occluders: [blocker],
+      getSize: () => ({ width: 1600, height: 900 }),
+      onSelect () {},
+    })
+    document.body.replaceChildren(layer.element)
+    layer.update(machine.anchors, null)
+    const gearbox = layer.element.querySelector('[data-anchor="gearbox"]')
+    expect(gearbox.dataset.occluded).toBe('true')
+  })
 })

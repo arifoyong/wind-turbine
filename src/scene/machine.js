@@ -140,15 +140,21 @@ export function buildMachine() {
   nacelle.add(shellMesh)
   yaw.add(nacelle)
 
-  const rotor = part('hub', 0, Y, 9.6)
+  const rotor = new THREE.Group()
+  rotor.name = 'rotor'
+  rotor.position.set(0, Y, 9.6)
+  yaw.add(rotor)
+
+  const hub = part('hub', 0, 0, 0)
   const hubBody = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1.9, 28), standard('#d6d9dd'))
   hubBody.rotation.x = Math.PI / 2
   const spinner = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.4, 28), standard('#e9ebee'))
   spinner.rotation.x = Math.PI / 2
   spinner.position.z = 2.4
-  rotor.add(hubBody, spinner)
-  yaw.add(rotor)
+  hub.add(hubBody, spinner)
+  rotor.add(hub)
 
+  const bladeMeshes = []
   for (let index = 0; index < 3; index++) {
     const bladeGroup = new THREE.Group()
     bladeGroup.name = 'blade'
@@ -162,6 +168,7 @@ export function buildMachine() {
     blade.castShadow = true
     bladeGroup.add(blade)
     rotor.add(bladeGroup)
+    bladeMeshes.push(blade)
 
     if (index === 0) {
       const marker = new THREE.Object3D()
@@ -170,6 +177,7 @@ export function buildMachine() {
       marker.userData.anchor = 'blade'
       marker.userData.basePosition = marker.position.clone()
       marker.userData.explodeOffset = new THREE.Vector3()
+      marker.userData.meshes = bladeMeshes
       bladeGroup.add(marker)
       anchors.set('blade', marker)
     }
@@ -295,7 +303,7 @@ export function buildMachine() {
   yaw.add(slipRing)
 
   /* ---- tower internals ---- */
-  const cableLoop = part('cable-loop', 0, 55, 0)
+  const cableLoop = part('cable-loop', 0, 55, 0, [0, 0, 8])
   const curve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, -54, 0),
     new THREE.Vector3(-1.1, -30, 0.4),
@@ -307,7 +315,7 @@ export function buildMachine() {
   cableLoop.add(cable)
   root.add(cableLoop)
 
-  const serviceLift = part('service-lift', 1.05, 46, 0)
+  const serviceLift = part('service-lift', 1.05, 46, 0, [0, 0, 5])
   const car = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 1.1), standard('#3d6b52'))
   const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 40, 0.08), standard('#6d787f'))
   rail.position.set(-1.1, 0, 0)

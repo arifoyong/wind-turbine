@@ -12,7 +12,7 @@ const clampWind = wind => {
  * Advance the rotor, yaw and pitch for one frame. Pure: same input, same output.
  * Rotor speed ramps to rated at 12 m/s and holds; blades feather above rated.
  */
-export function stepMotion(state, dt, { windSpeed = 0, playing = true } = {}) {
+export function stepMotion(state, dt, { windSpeed = 0, playing = true, yawTarget = 0 } = {}) {
   const wind = clampWind(windSpeed)
   const step = Number.isFinite(dt) && dt > 0 ? dt : 0
 
@@ -25,8 +25,8 @@ export function stepMotion(state, dt, { windSpeed = 0, playing = true } = {}) {
   const pitchAngle =
     wind <= RATED_WIND ? 0 : ((wind - RATED_WIND) / (25 - RATED_WIND)) * MAX_PITCH
 
-  const yawTarget = 0
-  const delta = yawTarget - state.yawAngle
+  const target = Number.isFinite(yawTarget) ? yawTarget : 0
+  const delta = target - state.yawAngle
   const maxDelta = YAW_RATE * step
   const yawAngle = state.yawAngle + Math.max(-maxDelta, Math.min(maxDelta, delta))
 

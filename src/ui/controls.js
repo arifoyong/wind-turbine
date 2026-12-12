@@ -18,6 +18,7 @@ export function createControls({
   onExplode = () => {},
   onXray = () => {},
   onLabels = () => {},
+  onYaw = () => {},
   onView = () => {},
   onReset = () => {},
 } = {}) {
@@ -38,6 +39,7 @@ export function createControls({
       <button class="ctl" type="button" data-act="explode" aria-pressed="false">Explode</button>
       <button class="ctl" type="button" data-act="xray" aria-pressed="false">X-ray</button>
       <button class="ctl" type="button" data-act="labels" aria-pressed="true">Labels</button>
+      <button class="ctl" type="button" data-act="yaw" aria-pressed="false">Yaw 90°</button>
     </div>
     <div class="ctl-group" role="group" aria-label="Camera presets">
       <button class="ctl" type="button" data-view="whole">Whole machine</button>
@@ -90,6 +92,13 @@ export function createControls({
     onLabels(next)
   })
 
+  element.querySelector('[data-act="yaw"]').addEventListener('click', () => {
+    const button = element.querySelector('[data-act="yaw"]')
+    const next = button.getAttribute('aria-pressed') !== 'true'
+    button.setAttribute('aria-pressed', String(next))
+    onYaw(next)
+  })
+
   for (const button of element.querySelectorAll('[data-view]')) {
     button.addEventListener('click', () => onView(button.dataset.view))
   }
@@ -108,6 +117,7 @@ export function createControls({
     if (next.exploded != null) setPressed('explode', next.exploded)
     if (next.xray != null) setPressed('xray', next.xray)
     if (next.labels != null) setPressed('labels', next.labels)
+    if (next.yawed != null) setPressed('yaw', next.yawed)
   }
 
   return { element, update }

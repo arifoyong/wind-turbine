@@ -19,7 +19,7 @@ const field = (label, value) => {
   return row
 }
 
-export function createDetail({ players, parts = [], onClose = () => {} }) {
+export function createDetail({ players, parts = [], onSelect = () => {}, onClose = () => {} }) {
   const element = el('article', 'detail')
   element.hidden = true
   element.setAttribute('aria-label', 'Component details')
@@ -50,6 +50,10 @@ export function createDetail({ players, parts = [], onClose = () => {} }) {
   const flows = el('ul', 'detail-related')
   whereSection.append(where, flows)
 
+  const downstreamSection = section('Recurring flows from this assembly')
+  const downstream = el('ul', 'detail-downstream')
+  downstreamSection.append(downstream)
+
   const movesSection = section('How it moves')
   const dl = el('dl', 'logistics')
   const size = field('Typical size', '')
@@ -78,6 +82,7 @@ export function createDetail({ players, parts = [], onClose = () => {} }) {
     whereSection,
     movesSection,
     recurrenceSection,
+    downstreamSection,
     playersSection,
     sourcesSection
   )
@@ -86,7 +91,11 @@ export function createDetail({ players, parts = [], onClose = () => {} }) {
 
   element.append(head, body, foot)
 
+  let currentId = null
+
   const show = part => {
+    if (currentId === part.id && !element.hidden) return
+
     name.textContent = part.name
     aka.textContent = part.aka?.length ? part.aka.join(' · ') : ''
     aka.hidden = !part.aka?.length
@@ -116,6 +125,23 @@ export function createDetail({ players, parts = [], onClose = () => {} }) {
         : [])
     )
     flows.hidden = !isMro
+
+    const children = parts.filter(
+      candidate => candidate.category === 'mro' && candidate.related.includes(part.id)
+    )
+    downstreamSection.hidden = children.length === 0
+    downstream.replaceChildren(
+      ...children.map(child => {
+        const item = el('li')
+        const button = el('button', 'flow-link', child.name)
+        button.type = 'button'
+        button.addEventListener('click', () => onSelect(child.id))
+        item.append(button)
+        const note = el('span', 'flow-note', child.cadence ?? '')
+        item.append(note)
+        return item
+      })
+    )
 
     playerList.replaceChildren(
       ...part.playerIds.map(id => {
@@ -148,10 +174,12 @@ export function createDetail({ players, parts = [], onClose = () => {} }) {
 
     element.hidden = false
     close.focus({ preventScroll: true })
+    currentId = part.id
   }
 
   const hide = () => {
     element.hidden = true
+    currentId = null
   }
 
   return { element, show, hide }

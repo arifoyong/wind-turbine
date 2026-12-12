@@ -25,4 +25,15 @@ describe('createStore', () => {
     store.set({ a: 4 })
     expect(patch).toEqual({ a: 4 })
   })
+
+  it('does not notify when nothing actually changes', () => {
+    const store = createStore({ a: 1 })
+    let calls = 0
+    store.subscribe(() => calls++)
+    store.set({ a: 1 })
+    store.set({ a: 1, b: undefined })
+    expect(calls).toBe(0)
+    store.set({ a: 2 })
+    expect(calls).toBe(1)
+  })
 })

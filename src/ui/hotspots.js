@@ -134,7 +134,7 @@ export function createHotspotLayer({
       }
       const occluded =
         point.visible && relayout
-          ? blocked(world, 2.4, own)
+          ? blocked(world, 0.4, own)
           : button.dataset.occluded === 'true'
       if (point.visible && relayout) button.dataset.occluded = String(occluded)
 

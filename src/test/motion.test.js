@@ -53,4 +53,13 @@ describe('stepMotion', () => {
     expect(next.yawAngle).toBeLessThan(0.4)
     expect(next.yawAngle).toBeGreaterThanOrEqual(0)
   })
+
+  it('yaws toward a requested heading', () => {
+    let state = { rotorAngle: 0, yawAngle: 0, pitchAngle: 0 }
+    for (let step = 0; step < 60; step++) {
+      state = stepMotion(state, 0.1, { windSpeed: 9, playing: true, yawTarget: Math.PI / 2 })
+    }
+    expect(state.yawAngle).toBeGreaterThan(1.2)
+    expect(state.yawAngle).toBeLessThanOrEqual(Math.PI / 2)
+  })
 })

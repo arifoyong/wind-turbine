@@ -71,4 +71,12 @@ describe('createTable', () => {
     table.update({ ...all, recurrence: 'both' })
     expect(document.activeElement?.dataset.id).toBe(button.dataset.id)
   })
+
+  it('does not replace rows when only the selection changes', () => {
+    const table = mount()
+    table.update(all)
+    const firstRow = table.element.querySelector('tbody tr')
+    table.update({ ...all, selectedId: parts[0].id })
+    expect(table.element.querySelector('tbody tr')).toBe(firstRow)
+  })
 })
