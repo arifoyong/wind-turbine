@@ -99,19 +99,20 @@ export function createHotspotLayer({
     return hits.some(hit => !own.has(hit.object))
   }
 
-  let last = 0
+  let last = -Infinity
+
   const update = (anchors, selectedId, hoveredId) => {
     const { width, height } = getSize()
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
-    const checkOcclusion = now - last > 120
-    if (checkOcclusion) last = now
+    const relayout = now - last > 120
+    if (relayout) last = now
 
-    const placed = []
     const order = [...buttons.keys()].sort((a, b) => {
-      const rank = id =>
-        id === selectedId || id === hoveredId ? 0 : MAJOR.has(id) ? 1 : 2
+      const rank = id => (id === selectedId || id === hoveredId ? 0 : MAJOR.has(id) ? 1 : 2)
       return rank(a) - rank(b)
     })
+
+    const onScreen = new Map()
 
     for (const id of order) {
       const button = buttons.get(id)
@@ -127,15 +128,15 @@ export function createHotspotLayer({
       anchor.getWorldPosition(world)
       const point = projectAnchor(world, camera, width, height)
       let own = null
-      if (point.visible && checkOcclusion) {
+      if (point.visible && relayout) {
         own = new Set()
         anchor.traverse(child => child.isMesh && own.add(child))
       }
       const occluded =
-        point.visible && checkOcclusion
+        point.visible && relayout
           ? blocked(world, 2.4, own)
           : button.dataset.occluded === 'true'
-      if (point.visible && checkOcclusion) button.dataset.occluded = String(occluded)
+      if (point.visible && relayout) button.dataset.occluded = String(occluded)
 
       button.hidden = !point.visible
       button.classList.toggle('is-occluded', occluded)
@@ -149,29 +150,58 @@ export function createHotspotLayer({
       button.style.top = `${point.y.toFixed(1)}px`
 
       const [dx, dy] = OFFSETS[id] ?? [28, 0]
-      const label = button.querySelector('.hotspot-chip').textContent
-      const box = {
-        left: Math.min(point.x, point.x + dx) - 4,
-        right: Math.max(point.x, point.x + dx) + label.length * 6.1 + 18,
-        top: point.y + dy - 11,
-        bottom: point.y + dy + 11,
-      }
-      const overlaps = placed.some(
-        other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top
-      )
-      const important = id === selectedId || id === hoveredId || MAJOR.has(id)
-      const loud =
-        id === selectedId ||
-        id === hoveredId ||
-        (!overlaps && (MAJOR.has(id) || camera.position.distanceTo(world) < NEAR_DISTANCE))
-      if (loud) placed.push(box)
-      button.classList.toggle('is-quiet', !loud)
+      onScreen.set(id, {
+        x: point.x,
+        y: point.y,
+        dx,
+        dy,
+        occluded,
+        distance: camera.position.distanceTo(world),
+      })
+    }
 
-      line.style.display = occluded || !loud ? 'none' : ''
-      line.setAttribute('x1', point.x.toFixed(1))
-      line.setAttribute('y1', point.y.toFixed(1))
-      line.setAttribute('x2', (point.x + dx).toFixed(1))
-      line.setAttribute('y2', (point.y + dy).toFixed(1))
+    /* Labels are decided from measured chip boxes, so two chips never sit on
+       top of each other: real widths, not estimates. Throttled with occlusion. */
+    if (relayout && element.dataset.labels !== 'off') {
+      const placed = []
+      const quiet = new Set()
+
+      for (const id of order) {
+        const entry = onScreen.get(id)
+        if (!entry) continue
+        const chip = buttons.get(id).querySelector('.hotspot-chip')
+        const rect = chip.getBoundingClientRect()
+        if (rect.width === 0) continue
+        const box = { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
+        const forced = id === selectedId || id === hoveredId
+        const overlaps = placed.some(
+          other =>
+            box.left < other.right &&
+            box.right > other.left &&
+            box.top < other.bottom &&
+            box.bottom > other.top
+        )
+        const allowed = forced || (!overlaps && (MAJOR.has(id) || entry.distance < NEAR_DISTANCE))
+        if (allowed) placed.push(box)
+        else quiet.add(id)
+      }
+
+      for (const [id, button] of buttons) {
+        button.classList.toggle(
+          'is-quiet',
+          quiet.has(id) && id !== selectedId && id !== hoveredId
+        )
+      }
+    }
+
+    for (const [id, entry] of onScreen) {
+      const line = lines.get(id)
+      const quiet = buttons.get(id).classList.contains('is-quiet')
+      line.style.display = entry.occluded || quiet ? 'none' : ''
+      line.setAttribute('x1', entry.x.toFixed(1))
+      line.setAttribute('y1', entry.y.toFixed(1))
+      line.setAttribute('x2', (entry.x + entry.dx).toFixed(1))
+      line.setAttribute('y2', (entry.y + entry.dy).toFixed(1))
     }
 
     for (const [id, button] of buttons) {

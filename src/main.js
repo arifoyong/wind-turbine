@@ -65,7 +65,20 @@ const table = createTable({
 const detail = createDetail({
   players,
   parts,
-  onClose: () => store.set({ selectedId: null }),
+  onClose: () => closeDetail(),
+})
+
+function closeDetail() {
+  const id = store.get().selectedId
+  store.set({ selectedId: null })
+  document.querySelector(`.row-hit[data-id="${id}"]`)?.focus()
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && store.get().selectedId) {
+    event.preventDefault()
+    closeDetail()
+  }
 })
 
 side.append(table.element, detail.element)

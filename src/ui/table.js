@@ -67,6 +67,18 @@ export function createTable({ parts, onSelect = () => {}, onHover = () => {}, on
     return button
   })
 
+  tabsEl.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+    event.preventDefault()
+    const index = tabButtons.findIndex(button => button.dataset.category === state.category)
+    const step = event.key === 'ArrowRight' ? 1 : -1
+    const next = tabButtons[(index + step + tabButtons.length) % tabButtons.length]
+    state = { ...state, category: next.dataset.category }
+    onFilter({ category: state.category, recurrence: state.recurrence })
+    update(state)
+    next.focus()
+  })
+
   const chipButtons = RECURRENCE.map(([id, label]) => {
     const button = el('button', 'chip')
     button.type = 'button'

@@ -57,9 +57,9 @@ export function setXray(machine, on) {
       material.clippingPlanes = [plane]
       material.clipShadows = true
       material.transparent = true
-      material.opacity = 0.82
+      material.opacity = 0.38
       material.emissive.set('#243140')
-      material.emissiveIntensity = 0.9
+      material.emissiveIntensity = 0.5
     } else {
       const original = material.userData._shell
       material.side = original.side

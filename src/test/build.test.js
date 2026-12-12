@@ -45,4 +45,11 @@ describe('single-file build', () => {
   it('stays under 1.4 MB', () => {
     expect(html.length).toBeLessThan(1_400_000)
   })
+
+  it('runs the app after the DOM it queries', () => {
+    const mainAt = html.lastIndexOf('<main')
+    const scriptAt = html.lastIndexOf('<script>')
+    expect(mainAt).toBeGreaterThan(-1)
+    expect(scriptAt).toBeGreaterThan(mainAt)
+  })
 })
