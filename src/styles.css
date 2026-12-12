@@ -383,3 +383,15 @@ td.moves {
   color: var(--muted);
   font-size: 11px;
 }
+
+.scene-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 32px;
+  max-width: 42ch;
+  margin: 0 auto;
+  color: var(--muted);
+  text-align: center;
+}

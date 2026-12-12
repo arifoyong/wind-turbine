@@ -1,0 +1,40 @@
+import { describe, it, expect } from 'vitest'
+import * as THREE from 'three'
+import { buildMachine } from '../scene/machine.js'
+import { ANCHOR_IDS } from '../data/anchors.js'
+
+const machine = buildMachine()
+
+describe('buildMachine', () => {
+  it('exposes every anchor', () => {
+    for (const id of ANCHOR_IDS) expect(machine.anchors.has(id)).toBe(true)
+  })
+
+  it('puts every anchor under the root', () => {
+    for (const id of ANCHOR_IDS) {
+      expect(machine.root.getObjectById(machine.anchors.get(id).id)).toBeTruthy()
+    }
+  })
+
+  it('builds a rotor with three blades of non-trivial geometry', () => {
+    const blades = machine.rotor.children.filter(child => child.name === 'blade')
+    expect(blades).toHaveLength(3)
+    const position = blades[0].children[0].geometry.attributes.position
+    expect(position.count).toBeGreaterThan(300)
+  })
+
+  it('places the tower anchor near mid height', () => {
+    expect(machine.anchors.get('tower').position.y).toBeGreaterThan(40)
+  })
+
+  it('keeps the hub above the tower top', () => {
+    const hub = machine.anchors.get('hub').getWorldPosition(new THREE.Vector3())
+    expect(hub.y).toBeGreaterThan(105)
+  })
+
+  it('clones materials per part so highlight cannot bleed', () => {
+    const gearboxMesh = machine.anchors.get('gearbox').children[0]
+    const generatorMesh = machine.anchors.get('generator').children[0]
+    expect(gearboxMesh.material.uuid).not.toBe(generatorMesh.material.uuid)
+  })
+})
