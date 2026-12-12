@@ -160,7 +160,10 @@ export function createHotspotLayer({
         other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top
       )
       const important = id === selectedId || id === hoveredId || MAJOR.has(id)
-      const loud = important || (!overlaps && (camera.position.distanceTo(world) < NEAR_DISTANCE || placed.length < 8))
+      const loud =
+        id === selectedId ||
+        id === hoveredId ||
+        (!overlaps && (MAJOR.has(id) || camera.position.distanceTo(world) < NEAR_DISTANCE))
       if (loud) placed.push(box)
       button.classList.toggle('is-quiet', !loud)
 

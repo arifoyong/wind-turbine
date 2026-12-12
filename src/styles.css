@@ -576,3 +576,18 @@ td.moves {
 }
 
 .nogl-figure svg { width: 100%; height: auto; }
+
+/* compact table cells: the detail panel carries the full text */
+table.parts { table-layout: fixed; }
+table.parts th:nth-child(1), table.parts td:nth-child(1) { width: 23%; }
+table.parts th:nth-child(2), table.parts td:nth-child(2) { width: 33%; }
+table.parts th:nth-child(3), table.parts td:nth-child(3) { width: 24%; }
+table.parts th:nth-child(4), table.parts td:nth-child(4) { width: 20%; }
+
+.cell-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+

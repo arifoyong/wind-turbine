@@ -18,6 +18,8 @@ const RECURRENCE = [
 
 const BADGE = { install: 'Install once', recurring: 'Recurring', both: 'Both' }
 
+const truncate = (text, limit) => (text.length <= limit ? text : `${text.slice(0, limit - 1).trimEnd()}…`)
+
 const el = (tag, className) => {
   const node = document.createElement(tag)
   if (className) node.className = className
@@ -100,10 +102,12 @@ export function createTable({ parts, onSelect = () => {}, onHover = () => {}, on
         nameCell.append(button)
 
         const roleCell = el('td', 'role')
-        roleCell.textContent = part.role
+        roleCell.textContent = truncate(part.role, 54)
+        roleCell.title = part.role
 
         const movesCell = el('td', 'moves')
-        movesCell.textContent = part.logistics.movesAs
+        movesCell.textContent = truncate(part.logistics.movesAs, 30)
+        movesCell.title = part.logistics.movesAs
 
         const badgeCell = el('td')
         const badge = el('span', `badge badge--${part.recurrence}`)
