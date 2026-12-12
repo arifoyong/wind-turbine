@@ -395,3 +395,87 @@ td.moves {
   color: var(--muted);
   text-align: center;
 }
+
+/* --- hotspots --- */
+.hotspot-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hotspot-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hotspot-line {
+  stroke: rgba(245, 196, 0, 0.4);
+  stroke-width: 1;
+}
+
+.hotspot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hotspot-dot {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.16);
+  transition: transform 120ms ease;
+}
+
+.hotspot:hover .hotspot-dot,
+.hotspot[aria-pressed="true"] .hotspot-dot {
+  transform: scale(1.6);
+  box-shadow: 0 0 0 5px rgba(245, 196, 0, 0.22);
+}
+
+.hotspot-chip {
+  position: absolute;
+  left: var(--dx, 28px);
+  top: var(--dy, 0px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.2;
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: var(--ink);
+  background: rgba(11, 15, 20, 0.86);
+  border: 1px solid rgba(245, 196, 0, 0.34);
+  backdrop-filter: blur(2px);
+}
+
+.hotspot.is-occluded .hotspot-dot {
+  opacity: 0.22;
+  box-shadow: none;
+}
+
+.hotspot.is-occluded .hotspot-chip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hotspot-layer[data-labels="off"] .hotspot-chip {
+  display: none;
+}
+
+.hotspot.is-quiet .hotspot-chip {
+  opacity: 0;
+}
+
