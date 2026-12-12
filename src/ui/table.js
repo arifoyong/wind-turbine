@@ -1,0 +1,152 @@
+import { filterParts } from '../model/filter.js'
+
+const CATEGORIES = [
+  ['all', 'All'],
+  ['structure', 'Structure'],
+  ['drivetrain', 'Drivetrain'],
+  ['nacelle', 'Nacelle'],
+  ['tower', 'Tower'],
+  ['mro', 'MRO'],
+]
+
+const RECURRENCE = [
+  ['all', 'All'],
+  ['install', 'Install once'],
+  ['recurring', 'Recurring'],
+  ['both', 'Both'],
+]
+
+const BADGE = { install: 'Install once', recurring: 'Recurring', both: 'Both' }
+
+const el = (tag, className) => {
+  const node = document.createElement(tag)
+  if (className) node.className = className
+  return node
+}
+
+export function createTable({ parts, onSelect = () => {}, onHover = () => {}, onFilter = () => {} }) {
+  const element = el('div', 'table-pane')
+  element.innerHTML = `
+    <div class="tabs" role="tablist" aria-label="Component category"></div>
+    <div class="chips" role="group" aria-label="Recurrence"></div>
+    <div class="table-scroll">
+      <table class="parts">
+        <thead>
+          <tr>
+            <th scope="col">Component</th>
+            <th scope="col">Role</th>
+            <th scope="col">Moves as</th>
+            <th scope="col">Recurrence</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="count" role="status"></p>
+  `
+
+  const tabsEl = element.querySelector('.tabs')
+  const chipsEl = element.querySelector('.chips')
+  const tbody = element.querySelector('tbody')
+  const countEl = element.querySelector('.count')
+
+  const tabButtons = CATEGORIES.map(([id, label]) => {
+    const button = el('button', 'tab')
+    button.type = 'button'
+    button.dataset.category = id
+    button.setAttribute('role', 'tab')
+    button.dataset.label = label
+    button.addEventListener('click', () => {
+      state = { ...state, category: id }
+      onFilter({ category: id, recurrence: state.recurrence })
+      update(state)
+    })
+    tabsEl.append(button)
+    return button
+  })
+
+  const chipButtons = RECURRENCE.map(([id, label]) => {
+    const button = el('button', 'chip')
+    button.type = 'button'
+    button.dataset.recurrence = id
+    button.textContent = label
+    button.addEventListener('click', () => {
+      state = { ...state, recurrence: id }
+      onFilter({ category: state.category, recurrence: id })
+      update(state)
+    })
+    chipsEl.append(button)
+    return button
+  })
+
+  let state = { category: 'all', recurrence: 'all', selectedId: null }
+
+  const renderRows = () => {
+    const rows = filterParts(parts, state)
+    tbody.replaceChildren(
+      ...rows.map(part => {
+        const tr = el('tr')
+        tr.dataset.id = part.id
+        tr.addEventListener('mouseenter', () => onHover(part.id))
+        tr.addEventListener('mouseleave', () => onHover(null))
+
+        const nameCell = el('td')
+        const button = el('button', 'row-hit')
+        button.type = 'button'
+        button.dataset.id = part.id
+        button.textContent = part.name
+        button.setAttribute('aria-selected', String(part.id === state.selectedId))
+        button.addEventListener('click', () => onSelect(part.id))
+        nameCell.append(button)
+
+        const roleCell = el('td', 'role')
+        roleCell.textContent = part.role
+
+        const movesCell = el('td', 'moves')
+        movesCell.textContent = part.logistics.movesAs
+
+        const badgeCell = el('td')
+        const badge = el('span', `badge badge--${part.recurrence}`)
+        badge.textContent = BADGE[part.recurrence]
+        badgeCell.append(badge)
+
+        tr.append(nameCell, roleCell, movesCell, badgeCell)
+        return tr
+      })
+    )
+
+    const recurring = filterParts(parts, { ...state, recurrence: 'recurring' }).length
+    countEl.textContent = `${rows.length} of ${parts.length} components · ${recurring} come back`
+
+    if (state.selectedId) {
+      tbody
+        .querySelector(`.row-hit[data-id="${state.selectedId}"]`)
+        ?.setAttribute('aria-selected', 'true')
+    }
+  }
+
+  const update = next => {
+    const focusedId = document.activeElement?.closest?.('.row-hit')?.dataset.id ?? null
+    state = { ...state, ...next }
+
+    for (const button of tabButtons) {
+      const count =
+        button.dataset.category === 'all'
+          ? parts.length
+          : parts.filter(part => part.category === button.dataset.category).length
+      button.textContent = `${button.dataset.label} ${count}`
+      button.setAttribute('aria-selected', String(button.dataset.category === state.category))
+      button.tabIndex = button.dataset.category === state.category ? 0 : -1
+    }
+
+    for (const button of chipButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.recurrence === state.recurrence))
+    }
+
+    renderRows()
+
+    if (focusedId) tbody.querySelector(`.row-hit[data-id="${focusedId}"]`)?.focus()
+  }
+
+  return { element, update }
+}
