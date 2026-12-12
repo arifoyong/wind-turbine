@@ -1,42 +1,44 @@
+import * as THREE from 'three'
 import { parts } from './data/parts.js'
 import { players } from './data/players.js'
 import { createStore } from './store.js'
 import { createTable } from './ui/table.js'
 import { createDetail } from './ui/detail.js'
+import { createControls } from './ui/controls.js'
+import { renderNoWebgl } from './ui/nogl.js'
+import { createHotspotLayer } from './ui/hotspots.js'
 import { createViewport } from './scene/viewport.js'
 import { buildMachine } from './scene/machine.js'
 import { setExplode, setXray } from './scene/cutaway.js'
 import { setPartHighlight } from './scene/highlight.js'
 import { stepMotion } from './scene/motion.js'
-import { createHotspotLayer } from './ui/hotspots.js'
 
-const sceneEl = document.querySelector('#scene')
-const canvas = document.createElement('canvas')
-sceneEl.append(canvas)
-
-let viewport = null
-try {
-  viewport = createViewport(canvas)
-} catch (error) {
-  canvas.remove()
-  const note = document.createElement('p')
-  note.className = 'scene-fallback'
-  note.textContent =
-    '3D view unavailable on this machine — the component table and details still work.'
-  sceneEl.append(note)
-  console.warn('3D view unavailable:', error)
+const VIEWS = {
+  whole: { position: new THREE.Vector3(214, 118, 214), target: new THREE.Vector3(0, 80, 0) },
+  nacelle: { position: new THREE.Vector3(44, 124, 44), target: new THREE.Vector3(0, 112, 1) },
 }
 
-let machine = null
-let explodeValue = 0
-let xrayOn = false
-let explodeTarget = 0
+const easeInOutCubic = value =>
+  value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2
+
 const reduceMotion =
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const easeInOutCubic = value =>
-  value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2
+const sceneEl = document.querySelector('#scene')
+const canvas = document.createElement('canvas')
+
+let viewport = null
+let machine = null
+let hotspotLayer = null
+let selectedId = null
+let hoveredId = null
+let explodeValue = 0
+let explodeTarget = 0
+let xrayOn = false
+let motion = { rotorAngle: 0, yawAngle: 0, pitchAngle: 0 }
+const occluders = []
+const cameraGoal = { position: new THREE.Vector3(), target: new THREE.Vector3(), active: false }
 
 const store = createStore({
   category: 'all',
@@ -47,68 +49,10 @@ const store = createStore({
   exploded: false,
   labels: true,
   windSpeed: 9,
-  playing: true,
+  playing: !reduceMotion,
 })
 
-let selectedId = null
-let hoveredId = null
-let motion = { rotorAngle: 0, yawAngle: 0, pitchAngle: 0 }
-let hotspotLayer = null
-const occluders = []
-
-if (viewport) {
-  machine = buildMachine()
-  viewport.scene.add(machine.root)
-  viewport.start()
-  window.addEventListener('resize', viewport.resize)
-  if ('ResizeObserver' in window) new ResizeObserver(viewport.resize).observe(sceneEl)
-
-  occluders.push(machine.shells.nacelle, ...machine.shells.tower, ...machine.internals)
-
-  hotspotLayer = createHotspotLayer({
-    container: sceneEl,
-    camera: viewport.camera,
-    parts,
-    occluders,
-    getSize: () => ({ width: sceneEl.clientWidth, height: sceneEl.clientHeight }),
-    onSelect: id => store.set({ selectedId: id }),
-    onHover: id => store.set({ hoveredId: id }),
-  })
-
-  viewport.onFrame(dt => {
-    const state = store.get()
-    motion = stepMotion(motion, dt, { windSpeed: state.windSpeed, playing: state.playing })
-    machine.rotor.rotation.z = -motion.rotorAngle
-    machine.yaw.rotation.y = motion.yawAngle
-    for (const blade of machine.rotor.children) {
-      if (blade.name === 'blade') {
-        for (const child of blade.children) {
-          if (child.name === 'blade-mesh') child.rotation.y = motion.pitchAngle
-        }
-      }
-    }
-
-    hotspotLayer.update(machine.anchors, selectedId, hoveredId)
-
-    if (explodeValue === explodeTarget) return
-    const step = reduceMotion ? 1 : dt / 0.6
-    explodeValue +=
-      Math.sign(explodeTarget - explodeValue) *
-      Math.min(Math.abs(explodeTarget - explodeValue), step)
-    setExplode(machine, easeInOutCubic(explodeValue))
-  })
-
-  window.addEventListener('keydown', event => {
-    if (event.target !== document.body) return
-    if (event.key === 'e') store.set({ exploded: !store.get().exploded })
-    if (event.key === 'x') store.set({ xray: !store.get().xray })
-    if (event.key === ' ') {
-      event.preventDefault()
-      store.set({ playing: !store.get().playing })
-    }
-  })
-}
-
+/* ---- side panel ---- */
 const side = document.querySelector('#side')
 
 const table = createTable({
@@ -133,15 +77,147 @@ const latestVerified = Object.values(players)
 const verifiedEl = document.querySelector('#verified-on')
 if (verifiedEl && latestVerified) verifiedEl.textContent = latestVerified
 
+/* ---- 3D ---- */
+try {
+  sceneEl.append(canvas)
+  viewport = createViewport(canvas)
+} catch (error) {
+  canvas.remove()
+  viewport = null
+  renderNoWebgl(sceneEl, { reason: 'This browser could not start WebGL, usually hardware acceleration is off' })
+  console.warn('3D view unavailable:', error)
+}
+
+if (viewport) {
+  machine = buildMachine()
+  viewport.scene.add(machine.root)
+  viewport.start()
+  window.addEventListener('resize', viewport.resize)
+  if ('ResizeObserver' in window) new ResizeObserver(viewport.resize).observe(sceneEl)
+
+  occluders.push(machine.shells.nacelle, ...machine.shells.tower, ...machine.internals)
+
+  hotspotLayer = createHotspotLayer({
+    container: sceneEl,
+    camera: viewport.camera,
+    parts,
+    occluders,
+    getSize: () => ({ width: sceneEl.clientWidth, height: sceneEl.clientHeight }),
+    onSelect: id => store.set({ selectedId: id }),
+    onHover: id => store.set({ hoveredId: id }),
+  })
+
+  cameraGoal.position.copy(viewport.camera.position)
+  cameraGoal.target.copy(viewport.controls.target)
+
+  viewport.onFrame(dt => {
+    const state = store.get()
+
+    motion = stepMotion(motion, dt, { windSpeed: state.windSpeed, playing: state.playing })
+    machine.rotor.rotation.z = -motion.rotorAngle
+    machine.yaw.rotation.y = motion.yawAngle
+    for (const blade of machine.rotor.children) {
+      if (blade.name !== 'blade') continue
+      for (const child of blade.children) {
+        if (child.name === 'blade-mesh') child.rotation.y = motion.pitchAngle
+      }
+    }
+
+    hotspotLayer.update(machine.anchors, selectedId, hoveredId)
+    flyCamera(dt)
+    fadeBlades(viewport.camera.position.distanceTo(VIEWS.nacelle.target) < 78)
+
+    if (explodeValue !== explodeTarget) {
+      const step = reduceMotion ? 1 : dt / 0.6
+      explodeValue +=
+        Math.sign(explodeTarget - explodeValue) *
+        Math.min(Math.abs(explodeTarget - explodeValue), step)
+      setExplode(machine, easeInOutCubic(explodeValue))
+    }
+  })
+}
+
+function flyCamera(dt) {
+  if (!cameraGoal.active) return
+  const camera = viewport.camera
+  const blend = reduceMotion ? 1 : 1 - Math.exp(-dt * 6)
+  camera.position.lerp(cameraGoal.position, blend)
+  viewport.controls.target.lerp(cameraGoal.target, blend)
+  if (camera.position.distanceTo(cameraGoal.position) < 0.4) {
+    camera.position.copy(cameraGoal.position)
+    viewport.controls.target.copy(cameraGoal.target)
+    cameraGoal.active = false
+  }
+  viewport.controls.update()
+}
+
+let bladesFaded = false
+
+function fadeBlades(on) {
+  if (!machine || on === bladesFaded) return
+  bladesFaded = on
+  for (const blade of machine.rotor.children) {
+    if (blade.name !== 'blade') continue
+    for (const child of blade.children) {
+      if (child.name !== 'blade-mesh') continue
+      child.material.transparent = on
+      child.material.opacity = on ? 0.14 : 1
+      child.material.depthWrite = !on
+      child.material.needsUpdate = true
+    }
+  }
+}
+
+function goToView(name) {
+  const view = VIEWS[name] ?? VIEWS.whole
+  if (!viewport) return
+  cameraGoal.position.copy(view.position)
+  cameraGoal.target.copy(view.target)
+  cameraGoal.active = true
+  if (reduceMotion) flyCamera(1)
+}
+
+/* ---- controls ---- */
+if (viewport) {
+  const controls = createControls({
+    onPlay: playing => store.set({ playing }),
+    onWind: windSpeed => store.set({ windSpeed }),
+    onExplode: exploded => store.set({ exploded }),
+    onXray: xray => store.set({ xray }),
+    onLabels: labels => store.set({ labels }),
+    onView: goToView,
+    onReset: () => goToView('whole'),
+  })
+  sceneEl.append(controls.element)
+  store.subscribe(state => controls.update(state))
+
+  window.addEventListener('keydown', event => {
+    const tag = document.activeElement?.tagName
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return
+    if (event.key === 'e') store.set({ exploded: !store.get().exploded })
+    if (event.key === 'x') store.set({ xray: !store.get().xray })
+    if (event.key === 'l') store.set({ labels: !store.get().labels })
+    if (event.key === ' ') {
+      event.preventDefault()
+      store.set({ playing: !store.get().playing })
+    }
+  })
+}
+
+/* ---- state -> view ---- */
 const render = state => {
   table.update(state)
+
   const selected = state.selectedId ? parts.find(part => part.id === state.selectedId) : null
   if (selected) detail.show(selected)
   else detail.hide()
   document.body.dataset.selected = selected ? 'true' : 'false'
 
   selectedId = selected?.anchor ?? null
-  hoveredId = state.hoveredId ? parts.find(part => part.id === state.hoveredId)?.anchor ?? null : null
+  hoveredId = state.hoveredId
+    ? parts.find(part => part.id === state.hoveredId)?.anchor ?? null
+    : null
+
   if (machine) {
     setPartHighlight(machine, selectedId ?? hoveredId)
 
@@ -153,6 +229,7 @@ const render = state => {
         occluders.push(machine.shells.nacelle, ...machine.shells.tower, ...machine.internals)
       }
     }
+
     explodeTarget = state.exploded ? 1 : 0
     if (reduceMotion) {
       explodeValue = explodeTarget

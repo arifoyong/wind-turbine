@@ -106,11 +106,21 @@ export function createHotspotLayer({
     const checkOcclusion = now - last > 120
     if (checkOcclusion) last = now
 
-    for (const [id, button] of buttons) {
+    const placed = []
+    const order = [...buttons.keys()].sort((a, b) => {
+      const rank = id =>
+        id === selectedId || id === hoveredId ? 0 : MAJOR.has(id) ? 1 : 2
+      return rank(a) - rank(b)
+    })
+
+    for (const id of order) {
+      const button = buttons.get(id)
       const anchor = anchors.get?.(id)
+      const line = lines.get(id)
+
       if (!anchor) {
         button.hidden = true
-        lines.get(id).style.display = 'none'
+        line.style.display = 'none'
         continue
       }
 
@@ -131,23 +141,30 @@ export function createHotspotLayer({
       button.classList.toggle('is-occluded', occluded)
 
       if (!point.visible) {
-        lines.get(id).style.display = 'none'
+        line.style.display = 'none'
         continue
       }
-
-      const loud =
-        MAJOR.has(id) ||
-        id === selectedId ||
-        id === hoveredId ||
-        camera.position.distanceTo(world) < NEAR_DISTANCE
-      button.classList.toggle('is-quiet', !loud)
 
       button.style.left = `${point.x.toFixed(1)}px`
       button.style.top = `${point.y.toFixed(1)}px`
 
       const [dx, dy] = OFFSETS[id] ?? [28, 0]
-      const line = lines.get(id)
-      line.style.display = occluded ? 'none' : ''
+      const label = button.querySelector('.hotspot-chip').textContent
+      const box = {
+        left: Math.min(point.x, point.x + dx) - 4,
+        right: Math.max(point.x, point.x + dx) + label.length * 6.1 + 18,
+        top: point.y + dy - 11,
+        bottom: point.y + dy + 11,
+      }
+      const overlaps = placed.some(
+        other => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top
+      )
+      const important = id === selectedId || id === hoveredId || MAJOR.has(id)
+      const loud = important || (!overlaps && (camera.position.distanceTo(world) < NEAR_DISTANCE || placed.length < 8))
+      if (loud) placed.push(box)
+      button.classList.toggle('is-quiet', !loud)
+
+      line.style.display = occluded || !loud ? 'none' : ''
       line.setAttribute('x1', point.x.toFixed(1))
       line.setAttribute('y1', point.y.toFixed(1))
       line.setAttribute('x2', (point.x + dx).toFixed(1))
