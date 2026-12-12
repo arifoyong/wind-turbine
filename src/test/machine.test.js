@@ -37,4 +37,18 @@ describe('buildMachine', () => {
     const generatorMesh = machine.anchors.get('generator').children[0]
     expect(gearboxMesh.material.uuid).not.toBe(generatorMesh.material.uuid)
   })
+
+  it('gives the nacelle interior a bedplate, walkway and brake', () => {
+    const names = []
+    machine.details.frame.traverse(child => child.name && names.push(child.name))
+    expect(machine.details.frame.children.length).toBeGreaterThan(20)
+    expect(machine.details.brake.name).toBe('rotor-brake')
+    expect(machine.details.brake.children.length).toBeGreaterThanOrEqual(3)
+    expect(names).toContain('nacelle-frame')
+  })
+
+  it('builds a ribbed generator body', () => {
+    const generator = machine.anchors.get('generator')
+    expect(generator.children.length).toBeGreaterThanOrEqual(12)
+  })
 })

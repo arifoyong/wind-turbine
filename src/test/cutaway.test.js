@@ -59,4 +59,13 @@ describe('setXray', () => {
       expect(section.material.clippingPlanes.length).toBe(0)
     }
   })
+
+  it('cuts along the camera direction, so a side view opens the side', () => {
+    const camera = new THREE.PerspectiveCamera()
+    camera.position.set(80, 110, 2)
+    setXray(machine, true, camera)
+    const normal = machine.shells.nacelle.material.clippingPlanes[0].normal
+    expect(normal.x).toBeLessThan(-0.9)
+    setXray(machine, false)
+  })
 })

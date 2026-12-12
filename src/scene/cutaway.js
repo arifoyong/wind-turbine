@@ -24,6 +24,7 @@ const remember = material => {
       clipShadows: material.clipShadows,
       transparent: material.transparent,
       opacity: material.opacity,
+      color: material.color.clone(),
     }
   }
 }
@@ -45,25 +46,40 @@ export function setExplode(machine, t) {
 }
 
 /**
- * Turn the nacelle and tower skins into a proper cutaway: back faces only, clipped
- * on the camera side, so you look inside rather than through frosted plastic.
+ * Turn the nacelle and tower skins into a proper cutaway: the near half is clipped
+ * away along the camera's own line of sight, so the interior is revealed from
+ * whichever side you are standing on.
  */
-export function setXray(machine, on) {
+export function setXray(machine, on, camera) {
+  const centres = {
+    nacelle: new THREE.Vector3(0, 110, 2),
+    towerCentre: new THREE.Vector3(0, 55, 0),
+  }
+
   for (const mesh of shellMeshes(machine)) {
     const material = mesh.material
     remember(material)
 
     if (on) {
-      const plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), mesh === machine.shells.nacelle ? 5 : 2)
+      const isNacelle = mesh === machine.shells.nacelle
+      const centre = isNacelle ? centres.nacelle : centres.towerCentre
+      const direction = camera
+        ? camera.position.clone().sub(centre).setY(0).normalize()
+        : new THREE.Vector3(0, 0, 1)
+      const normal = direction.clone().negate()
+      const plane = new THREE.Plane(normal, direction.dot(centre))
+
       material.side = THREE.DoubleSide
       material.clippingPlanes = [plane]
       material.clipShadows = true
       material.transparent = true
-      material.opacity = 0.38
+      material.opacity = 0.92
+      material.color.set(isNacelle ? '#454d56' : '#8e979f')
       material.emissive.set('#ffffff')
-      material.emissiveIntensity = 0.18
+      material.emissiveIntensity = 0.06
     } else {
       const original = material.userData._shell
+      material.color.copy(original.color)
       material.side = original.side
       material.clippingPlanes = original.clippingPlanes
       material.clipShadows = original.clipShadows

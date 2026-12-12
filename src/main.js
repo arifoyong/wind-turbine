@@ -15,7 +15,7 @@ import { stepMotion } from './scene/motion.js'
 
 const VIEWS = {
   whole: { position: new THREE.Vector3(214, 112, 214), target: new THREE.Vector3(0, 72, 0) },
-  nacelle: { position: new THREE.Vector3(44, 124, 44), target: new THREE.Vector3(0, 112, 1) },
+  nacelle: { position: new THREE.Vector3(52, 115, 14), target: new THREE.Vector3(0, 109.5, 3) },
 }
 
 const easeInOutCubic = value =>
@@ -261,7 +261,7 @@ const render = state => {
 
     if (state.xray !== xrayOn) {
       xrayOn = state.xray
-      setXray(machine, xrayOn)
+      setXray(machine, xrayOn, viewport?.camera)
       occluders.length = 0
       if (!xrayOn) {
         occluders.push(machine.shells.nacelle, ...machine.shells.tower, ...machine.internals)
