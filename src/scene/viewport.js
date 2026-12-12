@@ -1,22 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-
-const GROUND_TEXTURE = (() => {
-  const size = 512
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  const context = canvas.getContext('2d')
-  const gradient = context.createRadialGradient(size / 2, size / 2, 20, size / 2, size / 2, size / 2)
-  gradient.addColorStop(0, '#b7c7d7')
-  gradient.addColorStop(0.55, '#c9d6e2')
-  gradient.addColorStop(1, '#dbe4ed')
-  context.fillStyle = gradient
-  context.fillRect(0, 0, size, size)
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  return texture
-})()
+import { createScenery, createSky } from './scenery.js'
 
 export function createViewport(canvas) {
   const renderer = new THREE.WebGLRenderer({
@@ -28,14 +13,14 @@ export function createViewport(canvas) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.08
+  renderer.toneMappingExposure = 1.0
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.localClippingEnabled = true
 
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color('#cbd9e6')
-  scene.fog = new THREE.Fog('#cbd9e6', 230, 780)
+  scene.background = new THREE.Color('#8fc0e8')
+  scene.fog = new THREE.Fog('#cfe2f2', 340, 700)
 
   const camera = new THREE.PerspectiveCamera(38, 1, 1, 900)
   camera.position.set(214, 118, 214)
@@ -53,7 +38,7 @@ export function createViewport(canvas) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
   scene.environmentIntensity = 0.85
 
-  const hemi = new THREE.HemisphereLight('#ffffff', '#8294a4', 1.15)
+  const hemi = new THREE.HemisphereLight('#dcecfb', '#5f7a45', 0.9)
   scene.add(hemi)
 
   const key = new THREE.DirectionalLight('#fffaf0', 2.9)
@@ -73,19 +58,10 @@ export function createViewport(canvas) {
   fill.position.set(-120, 60, -80)
   scene.add(fill)
 
-  const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(320, 64),
-    new THREE.MeshStandardMaterial({ map: GROUND_TEXTURE, roughness: 0.95, metalness: 0 })
-  )
-  ground.rotation.x = -Math.PI / 2
-  ground.receiveShadow = true
-  scene.add(ground)
+  scene.add(createSky())
 
-  const grid = new THREE.GridHelper(240, 40, '#adbccb', '#c6d1dc')
-  grid.position.y = 0.02
-  grid.material.transparent = true
-  grid.material.opacity = 0.35
-  scene.add(grid)
+  const scenery = createScenery()
+  scene.add(scenery.group)
 
   const frameCallbacks = new Set()
   let frameHandle = 0
