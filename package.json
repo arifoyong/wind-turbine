@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "esbuild src/main.js --bundle --sourcemap --outfile=dist/dev.js --watch --serve=3000 --servedir=.",
-    "build": "node build.mjs",
+    "build": "node src/model/lint-cli.mjs && node build.mjs",
     "test": "vitest run",
     "lint": "node src/model/lint-cli.mjs"
   },
