@@ -16,7 +16,7 @@ describe('setExplode', () => {
 
   it('separates the drivetrain along the machine axis', () => {
     setExplode(machine, 1)
-    expect(gearbox.position.z - base.z).toBeGreaterThan(2)
+    expect(gearbox.position.z - base.z).toBeLessThan(-2)
   })
 
   it('clamps out-of-range t', () => {

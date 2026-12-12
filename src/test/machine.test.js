@@ -47,6 +47,19 @@ describe('buildMachine', () => {
     expect(names).toContain('nacelle-frame')
   })
 
+  it('orders the drivetrain shaft, gearbox, generator away from the hub', () => {
+    const worldZ = id => machine.anchors.get(id).getWorldPosition(new THREE.Vector3()).z
+    expect(worldZ('main-shaft')).toBeGreaterThan(worldZ('gearbox'))
+    expect(worldZ('gearbox')).toBeGreaterThan(worldZ('generator'))
+    expect(worldZ('main-shaft')).toBeLessThan(worldZ('hub'))
+  })
+
+  it('mounts the anemometer on the nacelle roof rather than in the air', () => {
+    const mast = machine.anchors.get('anemometer')
+    expect(mast.position.y - 110).toBeLessThan(2.2)
+    expect(mast.children.length).toBeGreaterThanOrEqual(5)
+  })
+
   it('builds a ribbed generator body', () => {
     const generator = machine.anchors.get('generator')
     expect(generator.children.length).toBeGreaterThanOrEqual(12)

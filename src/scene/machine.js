@@ -131,7 +131,7 @@ export function buildMachine() {
 
   const nacelle = part('nacelle-shell', 0, Y, 2, [0, 9, 0])
   const shellMesh = new THREE.Mesh(
-    new THREE.CapsuleGeometry(2.1, 8, 10, 28).rotateX(Math.PI / 2).scale(1, 1, 0.92),
+    new THREE.CapsuleGeometry(2.1, 10, 10, 28).rotateX(Math.PI / 2).scale(1, 1, 0.92),
     standard('#f1f3f5', { roughness: 0.55 })
   )
   shellMesh.name = 'nacelle-shell'
@@ -241,7 +241,7 @@ export function buildMachine() {
   const machinedDark = () => standard('#a9b0b8', { roughness: 0.66, metalness: 0.2 })
   const accentBlue = () => standard('#2f6fa8', { roughness: 0.5 })
 
-  const mainShaft = part('main-shaft', 0, Y, -0.8, [0, 0, 3])
+  const mainShaft = part('main-shaft', 0, Y, 6.4, [0, 0, -2.5])
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 4.6, 26), machined())
   shaft.rotation.x = Math.PI / 2
   const shrinkDisc = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 0.5, 26), machinedDark())
@@ -260,7 +260,7 @@ export function buildMachine() {
   }
   yaw.add(mainShaft)
 
-  const mainBearing = part('main-bearing', 0, Y, -3.4, [0, 0, 5])
+  const mainBearing = part('main-bearing', 0, Y, 3.9, [0, 0, -4])
   const bearingHousing = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, 1.15, 26), machined())
   bearingHousing.rotation.x = Math.PI / 2
   const bearingFlange = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.52, 0.16, 30), machinedDark())
@@ -281,17 +281,17 @@ export function buildMachine() {
   }
   yaw.add(mainBearing)
 
-  const gearbox = part('gearbox', 0, Y, 3.2, [0, 0, 9])
+  const gearbox = part('gearbox', 0, Y, 1.9, [0, 0, -7])
   const planetStage = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.22, 0.95, 26), machined())
   planetStage.rotation.x = Math.PI / 2
-  planetStage.position.z = -1.35
+  planetStage.position.z = 1.35
   const inputFlange = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 0.18, 26), machinedDark())
   inputFlange.rotation.x = Math.PI / 2
-  inputFlange.position.z = -1.86
+  inputFlange.position.z = 1.86
   const gearboxBody = new THREE.Mesh(new THREE.BoxGeometry(2.35, 2.25, 2.55), machined())
   const gearboxNose = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.9, 24), machinedDark())
   gearboxNose.rotation.x = Math.PI / 2
-  gearboxNose.position.z = 1.75
+  gearboxNose.position.z = -1.75
   gearbox.add(planetStage, inputFlange, gearboxBody, gearboxNose)
   for (let index = 0; index < 3; index++) {
     const rib = new THREE.Mesh(new THREE.BoxGeometry(2.48, 2.38, 0.1), machinedDark())
@@ -314,7 +314,7 @@ export function buildMachine() {
   /* high-speed shaft and brake */
   const highSpeedShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.2, 16), machinedDark())
   highSpeedShaft.rotation.x = Math.PI / 2
-  highSpeedShaft.position.set(0, Y, 5.35)
+  highSpeedShaft.position.set(0, Y, 0.15)
   yaw.add(highSpeedShaft)
 
   const brake = new THREE.Group()
@@ -326,10 +326,10 @@ export function buildMachine() {
   const caliperMount = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.5, 0.2), standard('#59626b'))
   caliperMount.position.set(0, 1.02, 0)
   brake.add(disc, caliper, caliperMount)
-  brake.position.set(0, Y, 5.35)
+  brake.position.set(0, Y, 0.15)
   yaw.add(brake)
 
-  const generator = part('generator', 0, Y, 6.9, [0, 0, 15])
+  const generator = part('generator', 0, Y, -2.4, [0, 0, -12])
   const genBody = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.16, 2.7, 30), machined())
   genBody.rotation.x = Math.PI / 2
   generator.add(genBody)
@@ -355,7 +355,7 @@ export function buildMachine() {
   }
   yaw.add(generator)
 
-  const converter = part('converter', 1.15, Y + 0.35, 8.3, [0, 0, 6])
+  const converter = part('converter', 1.12, Y + 0.3, -4.2, [0, 0, -13])
   for (let index = 0; index < 2; index++) {
     const cabinet = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.75, 0.9), standard('#b9c0c7'))
     cabinet.position.set(0, 0, index * 1.0)
@@ -368,7 +368,7 @@ export function buildMachine() {
   }
   yaw.add(converter)
 
-  const transformer = part('transformer', -1.15, Y - 0.55, 8.0, [0, 0, 7])
+  const transformer = part('transformer', -1.12, Y - 0.62, -4.1, [0, 0, -13])
   const transBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.35, 1.5), standard('#6b5a3f'))
   for (let index = 0; index < 7; index++) {
     const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.05, 1.4), standard('#5b4c35'))
@@ -378,7 +378,7 @@ export function buildMachine() {
   transformer.add(transBody)
   yaw.add(transformer)
 
-  const cooling = part('cooling', 1.15, Y + 2.45, 2.2)
+  const cooling = part('cooling', 0.95, Y + 2.42, -1.4)
   const radiator = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.26, 2.4), standard('#3d4854'))
   radiator.rotation.z = 0.08
   cooling.add(radiator)
@@ -390,28 +390,33 @@ export function buildMachine() {
   }
   yaw.add(cooling)
 
-  const anemometer = part('anemometer', 0, Y + 4.2, -4.4)
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 10), standard('#9aa2ab'))
-  mast.position.y = 0.8
+  const anemometer = part('anemometer', 0, Y + 1.72, -4.2)
+  const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.1, 14), standard('#8d959e'))
+  mastBase.position.y = 0.05
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.5, 12), standard('#9aa2ab'))
+  mast.position.y = 0.78
+  const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 8), standard('#9aa2ab'))
+  brace.rotation.x = Math.PI / 4
+  brace.position.set(0, 0.35, 0.32)
   const cupHub = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), standard('#d9dde1'))
-  cupHub.position.y = 1.55
+  cupHub.position.y = 1.52
   for (let index = 0; index < 3; index++) {
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.03), standard('#c3c8cd'))
-    arm.position.y = 1.55
+    arm.position.y = 1.52
     arm.rotation.y = (index / 3) * Math.PI * 2
     arm.position.x = Math.cos((index / 3) * Math.PI * 2) * 0.26
     arm.position.z = -Math.sin((index / 3) * Math.PI * 2) * 0.26
     const cup = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), standard('#e8ebee'))
     cup.position.set(
       Math.cos((index / 3) * Math.PI * 2) * 0.5,
-      1.55,
+      1.52,
       -Math.sin((index / 3) * Math.PI * 2) * 0.5
     )
     anemometer.add(arm, cup)
   }
   const vane = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.7), standard('#c3c8cd'))
-  vane.position.set(0.28, 1.1, 0)
-  anemometer.add(mast, cupHub, vane)
+  vane.position.set(0.28, 1.05, 0)
+  anemometer.add(mastBase, mast, brace, cupHub, vane)
   yaw.add(anemometer)
 
   const yawDrives = part('yaw-drives', 0, Y - 3.4, 0)
