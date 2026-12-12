@@ -60,8 +60,8 @@ export function setXray(machine, on) {
       material.clipShadows = true
       material.transparent = true
       material.opacity = 0.38
-      material.emissive.set('#243140')
-      material.emissiveIntensity = 0.5
+      material.emissive.set('#ffffff')
+      material.emissiveIntensity = 0.18
     } else {
       const original = material.userData._shell
       material.side = original.side

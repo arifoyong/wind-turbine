@@ -8,9 +8,9 @@ const GROUND_TEXTURE = (() => {
   canvas.width = canvas.height = size
   const context = canvas.getContext('2d')
   const gradient = context.createRadialGradient(size / 2, size / 2, 20, size / 2, size / 2, size / 2)
-  gradient.addColorStop(0, '#1c2835')
-  gradient.addColorStop(0.55, '#131c26')
-  gradient.addColorStop(1, '#0b0f14')
+  gradient.addColorStop(0, '#b7c7d7')
+  gradient.addColorStop(0.55, '#c9d6e2')
+  gradient.addColorStop(1, '#dbe4ed')
   context.fillStyle = gradient
   context.fillRect(0, 0, size, size)
   const texture = new THREE.CanvasTexture(canvas)
@@ -34,8 +34,8 @@ export function createViewport(canvas) {
   renderer.localClippingEnabled = true
 
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color('#0b0f14')
-  scene.fog = new THREE.Fog('#0b0f14', 190, 720)
+  scene.background = new THREE.Color('#cbd9e6')
+  scene.fog = new THREE.Fog('#cbd9e6', 230, 780)
 
   const camera = new THREE.PerspectiveCamera(38, 1, 1, 900)
   camera.position.set(214, 118, 214)
@@ -51,12 +51,12 @@ export function createViewport(canvas) {
 
   const pmrem = new THREE.PMREMGenerator(renderer)
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-  scene.environmentIntensity = 0.55
+  scene.environmentIntensity = 0.85
 
-  const hemi = new THREE.HemisphereLight('#a9c2d8', '#0d1218', 1.7)
+  const hemi = new THREE.HemisphereLight('#ffffff', '#8294a4', 1.15)
   scene.add(hemi)
 
-  const key = new THREE.DirectionalLight('#ffffff', 2.1)
+  const key = new THREE.DirectionalLight('#fffaf0', 2.9)
   key.position.set(80, 170, 120)
   key.castShadow = true
   key.shadow.mapSize.set(2048, 2048)
@@ -69,7 +69,7 @@ export function createViewport(canvas) {
   key.shadow.bias = -0.0006
   scene.add(key)
 
-  const fill = new THREE.DirectionalLight('#9cc0e0', 1.1)
+  const fill = new THREE.DirectionalLight('#dbe7f2', 0.8)
   fill.position.set(-120, 60, -80)
   scene.add(fill)
 
@@ -81,7 +81,7 @@ export function createViewport(canvas) {
   ground.receiveShadow = true
   scene.add(ground)
 
-  const grid = new THREE.GridHelper(240, 40, '#25313f', '#1a2531')
+  const grid = new THREE.GridHelper(240, 40, '#adbccb', '#c6d1dc')
   grid.position.y = 0.02
   grid.material.transparent = true
   grid.material.opacity = 0.35

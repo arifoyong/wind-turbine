@@ -108,14 +108,14 @@ export function buildMachine() {
     const height = top - bottom
     const mesh = new THREE.Mesh(
       new THREE.CylinderGeometry(radii[index][1], radii[index][0], height, 36, 1, false),
-      standard('#b8bcc2')
+      standard('#aeb7c0')
     )
     mesh.name = 'tower-section'
     mesh.position.y = bottom + height / 2 - Y * 0.5
     mesh.castShadow = mesh.receiveShadow = true
     const flange = new THREE.Mesh(
       new THREE.TorusGeometry(radii[index][1] + 0.08, 0.14, 8, 40),
-      standard('#8d9298')
+      standard('#a7aeb5')
     )
     flange.rotation.x = Math.PI / 2
     flange.position.y = height / 2
@@ -132,7 +132,7 @@ export function buildMachine() {
   const nacelle = part('nacelle-shell', 0, Y, 2, [0, 9, 0])
   const shellMesh = new THREE.Mesh(
     new THREE.CapsuleGeometry(2.1, 8, 10, 28).rotateX(Math.PI / 2).scale(1, 1, 0.92),
-    standard('#e6e8ea', { roughness: 0.55 })
+    standard('#f1f3f5', { roughness: 0.55 })
   )
   shellMesh.name = 'nacelle-shell'
   shellMesh.scale.set(1, 0.92, 1)
@@ -146,9 +146,9 @@ export function buildMachine() {
   yaw.add(rotor)
 
   const hub = part('hub', 0, 0, 0)
-  const hubBody = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1.9, 28), standard('#d6d9dd'))
+  const hubBody = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1.9, 28), standard('#e2e6ea'))
   hubBody.rotation.x = Math.PI / 2
-  const spinner = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.4, 28), standard('#e9ebee'))
+  const spinner = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.4, 28), standard('#f4f6f8'))
   spinner.rotation.x = Math.PI / 2
   spinner.position.z = 2.4
   hub.add(hubBody, spinner)
