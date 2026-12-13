@@ -377,7 +377,7 @@ export function buildMachine() {
   anemometer.add(mastBase, mast, brace, cupHub, vane)
   yaw.add(anemometer)
 
-  const yawDrives = part('yaw-drives', 0, Y - 2.2, 0)
+  const yawDrives = part('yaw-drives', 0, Y - 2.7, 0)
   const ringR = 2.3
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(ringR, ringR, 0.26, 48), standard('#8d959e'))
   ring.rotation.x = Math.PI / 2
@@ -485,8 +485,10 @@ export function buildMachine() {
   root.add(hubStage.group)
   for (const [id, anchor] of hubStage.anchors) anchors.set(id, anchor)
 
+  // A flat-bottomed nacelle room: the base is a level floor, not an oval shell,
+  // so the yaw ring can sit on it and align with it.
   const nacelleInterior = new THREE.Mesh(
-    new THREE.CapsuleGeometry(2.95, 10.6, 8, 24).rotateX(Math.PI / 2),
+    new THREE.BoxGeometry(7.0, 7.0, 14.6),
     new THREE.MeshStandardMaterial({
       color: '#4d555e',
       side: THREE.BackSide,
@@ -497,6 +499,14 @@ export function buildMachine() {
   nacelleInterior.position.set(0, Y, 2)
   nacelleInterior.layers.set(LAYERS.nacelle)
   root.add(nacelleInterior)
+
+  const nacelleFloor = new THREE.Mesh(
+    new THREE.BoxGeometry(6.6, 0.2, 14.0),
+    standard('#3a424a', { roughness: 0.95 })
+  )
+  nacelleFloor.position.set(0, Y - 3.3, 2)
+  nacelleFloor.layers.set(LAYERS.nacelle)
+  root.add(nacelleFloor)
 
   return {
     root,
