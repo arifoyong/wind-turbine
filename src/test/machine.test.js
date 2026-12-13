@@ -68,4 +68,21 @@ describe('buildMachine', () => {
     const generator = machine.anchors.get('generator')
     expect(generator.children.length).toBeGreaterThanOrEqual(12)
   })
+
+  it('keeps hydraulics & cooling and yaw drives inside the nacelle room envelope', () => {
+    const cooling = machine.anchors.get('cooling')
+    const coolingBox = new THREE.Box3().setFromObject(cooling)
+    expect(coolingBox.max.y - 110).toBeLessThan(1.55)
+    expect(coolingBox.min.y - 110).toBeGreaterThan(-1.7)
+    expect(coolingBox.max.x).toBeLessThan(3.2)
+    expect(coolingBox.min.x).toBeGreaterThan(-3.2)
+
+    const yawDrives = machine.anchors.get('yaw-drives')
+    const yawBox = new THREE.Box3().setFromObject(yawDrives)
+    expect(yawBox.max.x).toBeLessThan(3.2)
+    expect(yawBox.min.x).toBeGreaterThan(-3.2)
+    expect(yawBox.max.y - 110).toBeLessThan(1.0)
+    expect(yawBox.min.y - 110).toBeGreaterThan(-2.1)
+    expect(yawDrives.userData.verticalMotor).toBe(true)
+  })
 })

@@ -234,7 +234,11 @@ export function buildMachine() {
   const bearingFlange = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.52, 0.16, 30), machinedDark())
   bearingFlange.rotation.x = Math.PI / 2
   bearingFlange.position.z = 0.55
-  mainBearing.add(bearingHousing, bearingFlange)
+  const pillowBase = new THREE.Mesh(new THREE.BoxGeometry(2.85, 1.35, 1.45), machined())
+  pillowBase.position.y = -0.88
+  const pillowRim = new THREE.Mesh(new THREE.BoxGeometry(2.95, 0.16, 1.55), accentBlue())
+  pillowRim.position.y = -0.22
+  mainBearing.add(bearingHousing, bearingFlange, pillowBase, pillowRim)
   for (const side of [-1, 1]) {
     const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.85, 0.85), standard('#4a525a'))
     bracket.position.set(side * 0.95, -1.0, 0)
@@ -277,6 +281,15 @@ export function buildMachine() {
     torqueArm.position.set(side * 1.6, -0.55, 0.2)
     gearbox.add(torqueArm)
   }
+  for (const pz of [-0.95, 0.95]) {
+    for (const px of [-0.95, 0.95]) {
+      const pedestal = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.25, 0.42), machined())
+      pedestal.position.set(px, -0.95, pz)
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.52), machinedDark())
+      cap.position.set(px, -0.35, pz)
+      gearbox.add(pedestal, cap)
+    }
+  }
   yaw.add(gearbox)
 
   /* high-speed shaft and brake */
@@ -301,6 +314,19 @@ export function buildMachine() {
   const genBody = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.16, 2.7, 30), machined())
   genBody.rotation.x = Math.PI / 2
   generator.add(genBody)
+  const copperCutout = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.96, 0.96, 0.95, 24, 1, false, -0.35, 1.55),
+    standard('#c87628', { metalness: 0.6, roughness: 0.35 })
+  )
+  copperCutout.rotation.x = Math.PI / 2
+  copperCutout.position.z = 0.65
+  const rotorCore = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.68, 0.68, 1.1, 20),
+    standard('#59626b', { metalness: 0.5, roughness: 0.45 })
+  )
+  rotorCore.rotation.x = Math.PI / 2
+  rotorCore.position.z = 0.65
+  generator.add(copperCutout, rotorCore)
   for (let index = 0; index < 9; index++) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.035, 6, 26), machinedDark())
     ring.rotation.x = 0
@@ -323,29 +349,46 @@ export function buildMachine() {
   }
   yaw.add(generator)
 
-  const converter = part('converter', 1.12, Y + 0.3, -4.2, [0, 0, -13])
-  for (let index = 0; index < 2; index++) {
-    const cabinet = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.75, 0.9), standard('#b9c0c7'))
-    cabinet.position.set(0, 0, index * 1.0)
-    for (let slot = 0; slot < 5; slot++) {
-      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.03, 0.06), standard('#8d959e'))
-      vent.position.set(0, 0.55 - slot * 0.22, 0.46)
+  const converter = part('converter', -1.85, Y + 0.05, -2.6, [0, 0, -13])
+  for (let index = 0; index < 3; index++) {
+    const cabinet = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.55, 0.85), standard('#d3d8de'))
+    cabinet.position.set(0, 0, (index - 1) * 0.92)
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.44, 0.76), standard('#e4e8ec'))
+    door.position.set(0.35, 0, 0)
+    cabinet.add(door)
+    for (let slot = 0; slot < 4; slot++) {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.52), standard('#6d757d'))
+      vent.position.set(0.36, 0.45 - slot * 0.17, 0)
       cabinet.add(vent)
     }
+    const statusBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.42), accentBlue())
+    statusBar.position.set(0.36, -0.32, 0)
+    cabinet.add(statusBar)
     converter.add(cabinet)
   }
   yaw.add(converter)
 
-  const cooling = part('cooling', 0.95, Y + 2.42, -1.4)
-  const radiator = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.26, 2.4), standard('#3d4854'))
-  radiator.rotation.z = 0.08
-  cooling.add(radiator)
-  for (let index = 0; index < 2; index++) {
-    const hose = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.2, 10), standard('#2f363d'))
-    hose.rotation.x = Math.PI / 2
-    hose.position.set(-0.4 + index * 0.55, -0.2, -0.3)
-    cooling.add(hose)
+  const cooling = part('cooling', 0.15, Y + 1.0, 1.65)
+  const hpuTank = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.44, 0.95), standard('#59626b'))
+  hpuTank.position.set(-0.35, -0.1, 0.15)
+  const coolerCore = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.36, 0.95), standard('#3d4854'))
+  coolerCore.position.set(-0.35, 0.04, -0.85)
+  for (let slat = 0; slat < 6; slat++) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.03, 0.1), standard('#7a848e'))
+    fin.position.set(-0.35, 0.23, -1.25 + slat * 0.16)
+    cooling.add(fin)
   }
+  const hpuMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.52, 16), accentBlue())
+  hpuMotor.rotation.x = Math.PI / 2
+  hpuMotor.position.set(0.35, 0.18, 0.2)
+  const accumulator = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.48, 16), accentBlue())
+  accumulator.position.set(0.35, 0.22, -0.38)
+  for (let index = 0; index < 2; index++) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.85, 10), standard('#2f363d'))
+    pipe.position.set(0.45, -0.35, -0.15 + index * 0.45)
+    cooling.add(pipe)
+  }
+  cooling.add(hpuTank, coolerCore, hpuMotor, accumulator)
   yaw.add(cooling)
 
   const anemometer = part('anemometer', 0, Y + 1.72, -4.2)
@@ -377,45 +420,91 @@ export function buildMachine() {
   anemometer.add(mastBase, mast, brace, cupHub, vane)
   yaw.add(anemometer)
 
-  const yawDrives = part('yaw-drives', 0, Y - 1.7, 0)
-  const ringR = 2.3
-  // A cylinder's default axis is Y, so no rotation is needed for a flat ring.
-  const ring = new THREE.Mesh(new THREE.CylinderGeometry(ringR, ringR, 0.26, 48), standard('#8d959e'))
-  yawDrives.add(ring)
-  for (let tooth = 0; tooth < 60; tooth++) {
-    const angle = (tooth / 60) * Math.PI * 2
-    const block = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.08), standard('#6d757d'))
-    block.position.set(Math.cos(angle) * (ringR + 0.06), 0, Math.sin(angle) * (ringR + 0.06))
+  const yawDrives = part('yaw-drives', 0, Y - 1.55, 0)
+  yawDrives.userData.verticalMotor = true
+  const ringR = 1.65
+  // Recessed yaw bearing ring flush with the flat nacelle floor, as in inside_nacelle.png.
+  const ringOuter = new THREE.Mesh(
+    new THREE.TorusGeometry(ringR, 0.14, 12, 56),
+    standard('#8d959e', { metalness: 0.3, roughness: 0.55 })
+  )
+  ringOuter.rotation.x = Math.PI / 2
+  ringOuter.position.y = -0.04
+  const ringInner = new THREE.Mesh(
+    new THREE.TorusGeometry(ringR - 0.24, 0.1, 10, 48),
+    standard('#6d757d', { metalness: 0.3, roughness: 0.6 })
+  )
+  ringInner.rotation.x = Math.PI / 2
+  ringInner.position.y = -0.02
+  const ringPlate = new THREE.Mesh(
+    new THREE.CylinderGeometry(ringR - 0.3, ringR - 0.3, 0.12, 40),
+    standard('#59626b')
+  )
+  ringPlate.position.y = -0.08
+  yawDrives.add(ringOuter, ringInner, ringPlate)
+
+  for (let tooth = 0; tooth < 52; tooth++) {
+    const angle = (tooth / 52) * Math.PI * 2
+    const block = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.08), standard('#4a525a'))
+    block.position.set(Math.cos(angle) * (ringR - 0.06), -0.01, Math.sin(angle) * (ringR - 0.06))
     block.rotation.y = -angle
     yawDrives.add(block)
   }
-  for (const side of [-1, 1]) {
-    // The pinion is a vertical gear standing on the ring, axis along Y.
-    const pinion = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.5, 16), standard('#3f474f'))
-    pinion.position.set(side * (ringR + 0.24), 0.25, 0)
+  for (let bolt = 0; bolt < 24; bolt++) {
+    const angle = (bolt / 24) * Math.PI * 2
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.08, 6), standard('#4a525a'))
+    head.position.set(Math.cos(angle) * (ringR + 0.05), 0.06, Math.sin(angle) * (ringR + 0.05))
+    yawDrives.add(head)
+  }
+
+  // Two upright blue yaw drives (vertical electric motor on top of planetary gearbox
+  // driving a vertical pinion into the ring), matching the reference cutaway.
+  const drivePositions = [
+    [1.18, 0.35],
+    [-1.22, -0.78],
+  ]
+  for (const [dx, dz] of drivePositions) {
+    const drive = new THREE.Group()
+    drive.position.set(dx, 0, dz)
+
+    const pinion = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.26, 16), standard('#3f474f'))
+    pinion.position.set(0, 0.05, 0)
+    drive.add(pinion)
     for (let tooth = 0; tooth < 12; tooth++) {
       const angle = (tooth / 12) * Math.PI * 2
-      const block = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.08), standard('#3f474f'))
-      block.position.set(
-        side * (ringR + 0.24) + Math.cos(angle) * 0.26,
-        0.25,
-        Math.sin(angle) * 0.26
-      )
-      block.rotation.y = -angle
-      yawDrives.add(block)
+      const tMesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.05), standard('#2f363d'))
+      tMesh.position.set(Math.cos(angle) * 0.22, 0.05, Math.sin(angle) * 0.22)
+      tMesh.rotation.y = -angle
+      drive.add(tMesh)
     }
-    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.0, 18), standard('#2f6fa8'))
-    motor.rotation.z = Math.PI / 2
-    motor.position.set(side * (ringR + 0.9), 0.25, 0)
-    for (let fin = 0; fin < 4; fin++) {
-      const finRing = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.04, 18), standard('#2f6fa8'))
-      finRing.rotation.z = Math.PI / 2
-      finRing.position.set(side * (ringR + 0.62 + fin * 0.16), 0.25, 0)
-      yawDrives.add(finRing)
+
+    const baseFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.5, 0.14, 24), machined())
+    baseFlange.position.y = 0.2
+    const gearStage = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.48, 22), standard('#59626b'))
+    gearStage.position.y = 0.5
+    const motorCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 22), accentBlue())
+    motorCollar.position.y = 0.78
+    const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.92, 24), accentBlue())
+    motorBody.position.y = 1.28
+    const fanCowl = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.39, 0.22, 24), accentBlue())
+    fanCowl.position.y = 1.82
+    drive.add(baseFlange, gearStage, motorCollar, motorBody, fanCowl)
+
+    for (let fin = 0; fin < 10; fin++) {
+      const finAngle = (fin / 10) * Math.PI * 2
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.78, 0.08), accentBlue())
+      rib.position.set(Math.cos(finAngle) * 0.39, 1.28, Math.sin(finAngle) * 0.39)
+      rib.rotation.y = -finAngle
+      drive.add(rib)
     }
-    const terminal = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.28), standard('#2f6fa8'))
-    terminal.position.set(side * (ringR + 0.9), 0.6, 0)
-    yawDrives.add(pinion, motor, terminal)
+
+    const terminal = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.24), accentBlue())
+    terminal.position.set(0.36, 1.4, 0)
+    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.54), standard('#3f474f'))
+    bracket.position.set(-0.36, 0.48, 0)
+    drive.add(terminal, bracket)
+
+    yawDrives.add(drive)
   }
   yaw.add(yawDrives)
 
