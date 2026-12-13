@@ -377,7 +377,7 @@ export function buildMachine() {
   anemometer.add(mastBase, mast, brace, cupHub, vane)
   yaw.add(anemometer)
 
-  const yawDrives = part('yaw-drives', 0, Y - 2.7, 0)
+  const yawDrives = part('yaw-drives', 0, Y - 1.7, 0)
   const ringR = 2.3
   // A cylinder's default axis is Y, so no rotation is needed for a flat ring.
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(ringR, ringR, 0.26, 48), standard('#8d959e'))
@@ -496,10 +496,23 @@ export function buildMachine() {
   root.add(hubStage.group)
   for (const [id, anchor] of hubStage.anchors) anchors.set(id, anchor)
 
-  // A flat-bottomed nacelle room: the base is a level floor, not an oval shell,
-  // so the yaw ring can sit on it and align with it.
+  // A flat floor with rounded walls curving to the top: a D-shaped cross-section
+  // extruded along the nacelle. The base is level, the ceiling arches.
+  const roomProfile = new THREE.Shape()
+  const roomR = 3.4
+  const floorY = -1.7
+  roomProfile.moveTo(-roomR, floorY)
+  roomProfile.lineTo(roomR, floorY)
+  roomProfile.absarc(0, floorY, roomR, 0, Math.PI, false)
+
+  const roomGeometry = new THREE.ExtrudeGeometry(roomProfile, {
+    depth: 14.4,
+    bevelEnabled: false,
+  })
+  roomGeometry.translate(0, 0, -7.2)
+
   const nacelleInterior = new THREE.Mesh(
-    new THREE.BoxGeometry(7.0, 7.0, 14.6),
+    roomGeometry,
     new THREE.MeshStandardMaterial({
       color: '#4d555e',
       side: THREE.BackSide,
@@ -515,7 +528,7 @@ export function buildMachine() {
     new THREE.BoxGeometry(6.6, 0.2, 14.0),
     standard('#3a424a', { roughness: 0.95 })
   )
-  nacelleFloor.position.set(0, Y - 3.3, 2)
+  nacelleFloor.position.set(0, Y - 1.7, 2)
   nacelleFloor.layers.set(LAYERS.nacelle)
   root.add(nacelleFloor)
 
