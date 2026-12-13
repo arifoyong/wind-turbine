@@ -377,19 +377,35 @@ export function buildMachine() {
   anemometer.add(mastBase, mast, brace, cupHub, vane)
   yaw.add(anemometer)
 
-  const yawDrives = part('yaw-drives', 0, Y - 3.4, 0)
-  for (const side of [-1, 1]) {
-    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.4, 16), standard('#2f6fa8'))
-    motor.rotation.z = Math.PI / 2
-    motor.position.x = side * 1.7
-    const yawPinion = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.5, 14), standard('#3f474f'))
-    yawPinion.position.set(side * 2.4, 0.2, 0)
-    yawDrives.add(motor, yawPinion)
+  const yawDrives = part('yaw-drives', 0, Y - 2.2, 0)
+  const ringR = 2.3
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(ringR, ringR, 0.26, 48), standard('#8d959e'))
+  ring.rotation.x = Math.PI / 2
+  yawDrives.add(ring)
+  for (let tooth = 0; tooth < 60; tooth++) {
+    const angle = (tooth / 60) * Math.PI * 2
+    const block = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.3), standard('#6d757d'))
+    block.position.set(Math.cos(angle) * (ringR + 0.06), 0, Math.sin(angle) * (ringR + 0.06))
+    block.rotation.y = -angle
+    yawDrives.add(block)
   }
-  const yawRing = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.28, 10, 40), standard('#7d8894'))
-  yawRing.rotation.x = Math.PI / 2
-  yawRing.position.y = -0.9
-  yawDrives.add(yawRing)
+  for (const side of [-1, 1]) {
+    const pinion = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.28, 16), standard('#3f474f'))
+    pinion.rotation.x = Math.PI / 2
+    pinion.position.set(side * (ringR + 0.24), 0.05, 0)
+    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.0, 18), standard('#2f6fa8'))
+    motor.rotation.z = Math.PI / 2
+    motor.position.set(side * (ringR + 0.9), 0.05, 0)
+    for (let fin = 0; fin < 4; fin++) {
+      const finRing = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.04, 18), standard('#2f6fa8'))
+      finRing.rotation.z = Math.PI / 2
+      finRing.position.set(side * (ringR + 0.62 + fin * 0.16), 0.05, 0)
+      yawDrives.add(finRing)
+    }
+    const terminal = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.28), standard('#2f6fa8'))
+    terminal.position.set(side * (ringR + 0.9), 0.4, 0)
+    yawDrives.add(pinion, motor, terminal)
+  }
   yaw.add(yawDrives)
 
   const slipRing = part('slip-ring', 0, Y - 1.6, 0.6)
