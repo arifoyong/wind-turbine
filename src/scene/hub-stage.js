@@ -35,10 +35,10 @@ export function buildHubStage() {
   const bladeWhite = standard('#e6e9ec', { roughness: 0.6 })
   const motorBlue = standard('#2f6fa8', { roughness: 0.45 })
 
-  // A translucent dome rather than a sphere: the gear train stays visible
-  // through it, and it reads as a nacelle cover instead of a ball.
+  // A translucent dome pointing along the shaft axis (+z), open at the back
+  // where it meets the main shaft — there is deliberately no solid part there.
   const dome = new THREE.Mesh(
-    new THREE.SphereGeometry(3.2, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.SphereGeometry(3.2, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2),
     new THREE.MeshPhysicalMaterial({
       color: '#b9c8d4',
       roughness: 0.12,
@@ -51,13 +51,8 @@ export function buildHubStage() {
   )
   group.add(dome)
 
-  const hubBase = new THREE.Mesh(new THREE.CylinderGeometry(3.15, 3.3, 0.75, 40), shellGrey)
-  hubBase.position.y = -0.38
-  group.add(hubBase)
-
   const flange = new THREE.Mesh(new THREE.TorusGeometry(3.22, 0.12, 10, 48), steel)
-  flange.rotation.x = Math.PI / 2
-  flange.position.y = -0.05
+  flange.position.z = 0
   group.add(flange)
 
   const pitchAnchor = new THREE.Group()
@@ -121,7 +116,7 @@ export function buildHubStage() {
     pitch.add(rootTube)
 
     const blade = new THREE.Mesh(
-      bladeGeometry({ length: 14, sections: 14 }),
+      bladeGeometry(),
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.08 })
     )
     blade.name = 'blade-mesh'
