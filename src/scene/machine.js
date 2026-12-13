@@ -546,6 +546,6 @@ export function buildMachine() {
     shells: { nacelle: shellMesh, tower: tower.children.filter(child => child.name === 'tower-section') },
     internals,
     details: { frame, brake, highSpeedShaft },
-    hubRoots: hubStage.roots,
+    hubPitch: hubStage.moving,
   }
 }

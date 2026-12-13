@@ -136,9 +136,9 @@ function animate(state, dt) {
 
   if (stage === 'hub') {
     const angle = pitchCycle(elapsed)
-    for (const root of machine.hubRoots) {
-      root.rotation.y = angle
-      root.rotation.z = root.userData.baseRotation
+    for (const { pitch, pinion } of machine.hubPitch) {
+      pitch.rotation.y = angle
+      pinion.rotation.x = -angle * 6
     }
     return
   }
