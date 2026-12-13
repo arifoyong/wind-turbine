@@ -755,3 +755,11 @@ table.parts th:nth-child(4), table.parts td:nth-child(4) { width: 20%; }
 .stage-current { color: var(--ink); font-weight: 600; }
 
 .ctl--back[hidden] { display: none; }
+
+.ctl-hint {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.25;
+  max-width: 190px;
+  padding-left: 4px;
+}

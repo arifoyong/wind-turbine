@@ -40,6 +40,7 @@ export function createControls({
       <button class="ctl" type="button" data-act="labels" aria-pressed="true">Labels</button>
       <button class="ctl" type="button" data-act="yaw" aria-pressed="false">Yaw 90°</button>
       <button class="ctl" type="button" data-act="reset">Reset view</button>
+      <span class="ctl-hint">Left-drag to rotate · scroll to zoom · right-drag to pan</span>
       <button class="ctl ctl--back" type="button" data-act="back" hidden>← Back</button>
     </div>
   `

@@ -44,7 +44,7 @@ const store = createStore({
   hoveredId: null,
   labels: true,
   windSpeed: 9,
-  playing: !reduceMotion,
+  playing: true,
   yawed: false,
 })
 
