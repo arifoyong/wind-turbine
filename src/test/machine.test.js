@@ -76,6 +76,16 @@ describe('buildMachine', () => {
     expect(plateBottom).toBeLessThan(roof)
   })
 
+  it('uses a long nacelle with a flat base and rounded roof', () => {
+    const shell = machine.anchors.get('nacelle-shell').children[0]
+    const bounds = new THREE.Box3().setFromObject(shell)
+    const size = bounds.getSize(new THREE.Vector3())
+    expect(shell.geometry.type).not.toBe('CapsuleGeometry')
+    expect(size.z).toBeGreaterThan(size.x * 1.8)
+    expect(bounds.min.y).toBeCloseTo(-1.7, 1)
+    expect(size.y).toBeGreaterThan(5)
+  })
+
   it('builds a ribbed generator body', () => {
     const generator = machine.anchors.get('generator')
     expect(generator.children.length).toBeGreaterThanOrEqual(12)
