@@ -1,6 +1,6 @@
-# Wind Turbine · Logistics Explorer
+# Wind Turbine
 
-An internal, offline web app for DHL logistics salespeople. It presents a 4–5 MW onshore wind
+An offline educational web app on wind turbine. It presents a 4–5 MW onshore wind
 turbine as a logistics pipeline: what each component is, how it travels, who makes it, and — the
 commercial point — which parts move **once** at installation and which come back **repeatedly**
 through maintenance and repair.
