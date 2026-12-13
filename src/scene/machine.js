@@ -31,20 +31,10 @@ export function buildMachine() {
 
   /* ---- structure ---- */
   const foundation = part('foundation', 0, 0, 0)
-  const padMat = standard('#8c8f92')
-  const collarMat = standard('#a4a7aa')
-  // A cutaway through the base: the front of the pad is clipped away so the
-  // control room inside is visible from the isometric view.
-  const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 4.6)
-  for (const material of [padMat, collarMat]) {
-    material.clippingPlanes = [cutPlane]
-    material.side = THREE.DoubleSide
-    material.clipShadows = true
-  }
-  const pad = new THREE.Mesh(new THREE.CylinderGeometry(8.6, 9.4, 1.6, 40), padMat)
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(8.6, 9.4, 1.6, 40), standard('#8c8f92'))
   pad.position.y = 0.8
   pad.castShadow = pad.receiveShadow = true
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.9, 1.1, 32), collarMat)
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.9, 1.1, 32), standard('#a4a7aa'))
   collar.position.y = 1.9
   collar.castShadow = true
   foundation.add(pad, collar)
@@ -90,6 +80,14 @@ export function buildMachine() {
       )
       inner.position.y = bottom + height / 2 - Y * 0.5
       tower.add(inner)
+    }
+
+    // The same kind of cut at the base, opening the bottom 8 m so the control
+    // room inside the tower is visible from outside.
+    if (index === 0) {
+      material.side = THREE.DoubleSide
+      material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 2.7)]
+      material.clipShadows = true
     }
     const flange = new THREE.Mesh(
       new THREE.TorusGeometry(radii[index][1] + 0.08, 0.14, 8, 40),

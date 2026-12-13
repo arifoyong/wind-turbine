@@ -23,6 +23,13 @@ export function buildControlRoom() {
   }
 
   const concrete = standard('#b9bdc1', { roughness: 0.95 })
+  // A lit back wall so the room reads as an opening at small scale.
+  const backLight = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 3.0),
+    new THREE.MeshBasicMaterial({ color: '#ffe6ad' })
+  )
+  backLight.position.set(0, 1.5, -2.62)
+  group.add(backLight)
   const floor = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.3, 5.4), standard('#8f9498'))
   floor.position.y = -0.15
   const ceiling = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.3, 5.4), concrete)
@@ -77,6 +84,9 @@ export function buildControlRoom() {
   const bushings = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 10), standard('#8d6a3f'))
   bushings.position.set(-0.3, 1.95, 0)
   transformer.add(tank, radiator, bushings)
+
+  // Scaled to sit inside the base of the tower, behind the inspection cut.
+  group.scale.setScalar(0.68)
 
   return { group, anchors }
 }
