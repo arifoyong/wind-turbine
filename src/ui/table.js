@@ -26,7 +26,8 @@ const el = (tag, className) => {
   return node
 }
 
-export function createTable({ parts, onSelect = () => {}, onHover = () => {}, onFilter = () => {} }) {
+export function createTable({ parts: initialParts, onSelect = () => {}, onHover = () => {}, onFilter = () => {} }) {
+  let parts = initialParts
   const element = el('div', 'table-pane')
   element.innerHTML = `
     <div class="tabs" role="tablist" aria-label="Component category"></div>
@@ -173,5 +174,11 @@ export function createTable({ parts, onSelect = () => {}, onHover = () => {}, on
     }
   }
 
-  return { element, update }
+  const setParts = nextParts => {
+    parts = nextParts
+    renderedListKey = null
+    update(state)
+  }
+
+  return { element, update, setParts }
 }

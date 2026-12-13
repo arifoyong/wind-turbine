@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { platform } from '../data/platform.js'
+import { LAYERS } from './stages.js'
+import { buildControlRoom, buildTowerShell } from './rooms.js'
 
 const standard = (color, opts = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.15, ...opts })
@@ -317,7 +319,7 @@ export function buildMachine() {
   highSpeedShaft.position.set(0, Y, 0.15)
   yaw.add(highSpeedShaft)
 
-  const brake = new THREE.Group()
+  const brake = part('rotor-brake', 0, Y, 0.15)
   brake.name = 'rotor-brake'
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.08, 30), standard('#b9551f', { metalness: 0.45, roughness: 0.45 }))
   disc.rotation.x = Math.PI / 2
@@ -367,16 +369,6 @@ export function buildMachine() {
     converter.add(cabinet)
   }
   yaw.add(converter)
-
-  const transformer = part('transformer', -1.12, Y - 0.62, -4.1, [0, 0, -13])
-  const transBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.35, 1.5), standard('#6b5a3f'))
-  for (let index = 0; index < 7; index++) {
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.05, 1.4), standard('#5b4c35'))
-    fin.position.x = -0.55 + index * 0.18
-    transBody.add(fin)
-  }
-  transformer.add(transBody)
-  yaw.add(transformer)
 
   const cooling = part('cooling', 0.95, Y + 2.42, -1.4)
   const radiator = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.26, 2.4), standard('#3d4854'))
@@ -465,12 +457,61 @@ export function buildMachine() {
     gearbox,
     generator,
     converter,
-    transformer,
     yawDrives,
     slipRing,
     cableLoop,
     serviceLift
   )
+
+  /* ---- stage assignment ---- */
+  const setLayer = (object, layer) => object.traverse(child => child.layers.set(layer))
+
+  setLayer(foundation, LAYERS.exterior)
+  setLayer(tower, LAYERS.exterior)
+  setLayer(nacelle, LAYERS.exterior)
+  setLayer(anemometer, LAYERS.exterior)
+  setLayer(rotor, LAYERS.rotor)
+  rotor.attach(pitchDrive)
+  setLayer(pitchDrive, LAYERS.rotor)
+
+  setLayer(frame, LAYERS.nacelle)
+  for (const node of [
+    mainShaft,
+    mainBearing,
+    gearbox,
+    highSpeedShaft,
+    brake,
+    generator,
+    converter,
+    cooling,
+    yawDrives,
+    slipRing,
+  ]) {
+    setLayer(node, LAYERS.nacelle)
+  }
+
+  setLayer(cableLoop, LAYERS.tower)
+  setLayer(serviceLift, LAYERS.tower)
+
+  const controlRoom = buildControlRoom()
+  const towerShell = buildTowerShell()
+  setLayer(controlRoom.group, LAYERS['control-room'])
+  setLayer(towerShell, LAYERS.tower)
+  root.add(controlRoom.group, towerShell)
+  for (const [id, anchor] of controlRoom.anchors) anchors.set(id, anchor)
+
+  const nacelleInterior = new THREE.Mesh(
+    new THREE.CapsuleGeometry(2.95, 10.6, 8, 24).rotateX(Math.PI / 2),
+    new THREE.MeshStandardMaterial({
+      color: '#4d555e',
+      side: THREE.BackSide,
+      roughness: 0.9,
+      metalness: 0.05,
+    })
+  )
+  nacelleInterior.position.set(0, Y, 2)
+  nacelleInterior.layers.set(LAYERS.nacelle)
+  root.add(nacelleInterior)
 
   return {
     root,

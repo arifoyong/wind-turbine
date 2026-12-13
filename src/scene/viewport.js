@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { createScenery, createSky } from './scenery.js'
+import { LAYERS } from './stages.js'
 
 export function createViewport(canvas) {
   const renderer = new THREE.WebGLRenderer({
@@ -39,6 +40,7 @@ export function createViewport(canvas) {
   scene.environmentIntensity = 0.85
 
   const hemi = new THREE.HemisphereLight('#dcecfb', '#5f7a45', 0.9)
+  hemi.layers.enableAll()
   scene.add(hemi)
 
   const key = new THREE.DirectionalLight('#fffaf0', 2.9)
@@ -52,16 +54,26 @@ export function createViewport(canvas) {
   key.shadow.camera.top = 190
   key.shadow.camera.bottom = -20
   key.shadow.bias = -0.0006
+  key.layers.enableAll()
   scene.add(key)
 
   const fill = new THREE.DirectionalLight('#dbe7f2', 0.8)
   fill.position.set(-120, 60, -80)
+  fill.layers.enableAll()
   scene.add(fill)
 
-  scene.add(createSky())
+  const sky = createSky()
+  scene.add(sky)
 
   const scenery = createScenery()
   scene.add(scenery.group)
+
+  for (const node of [sky, scenery.group]) {
+    node.traverse(child => child.layers.set(LAYERS.exterior))
+  }
+
+  camera.layers.set(LAYERS.exterior)
+  camera.layers.enable(LAYERS.rotor)
 
   const frameCallbacks = new Set()
   let frameHandle = 0

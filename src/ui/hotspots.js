@@ -55,7 +55,10 @@ export function createHotspotLayer({
   const world = new THREE.Vector3()
   const raycaster = new THREE.Raycaster()
 
-  for (const id of ANCHOR_IDS) {
+  const ids = parts.map(part => part.anchor).filter(Boolean)
+  const anchorIds = ids.length > 0 ? [...new Set(ids)] : ANCHOR_IDS
+
+  for (const id of anchorIds) {
     const part = parts.find(candidate => candidate.anchor === id)
     const label = part?.name ?? titleOf(id)
     const [dx, dy] = OFFSETS[id] ?? [28, 0]

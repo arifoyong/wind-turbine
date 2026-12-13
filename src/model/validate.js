@@ -1,4 +1,6 @@
-import { ANCHOR_IDS } from '../data/anchors.js'
+import { SCENES, ANCHORS } from '../data/anchors.js'
+
+export { SCENES, ANCHORS }
 
 const CATEGORIES = new Set(['structure', 'drivetrain', 'nacelle', 'tower', 'mro'])
 const RECURRENCE = new Set(['install', 'recurring', 'both'])
@@ -14,7 +16,6 @@ const filled = value => typeof value === 'string' && value.trim().length > 0
  */
 export function validateContent({ parts, players, minRecurring = 0 }) {
   const errors = []
-  const anchors = new Set(ANCHOR_IDS)
 
   if (!Array.isArray(parts)) return { ok: false, errors: ['content: parts must be an array'] }
   if (!players || typeof players !== 'object') {
@@ -40,6 +41,8 @@ export function validateContent({ parts, players, minRecurring = 0 }) {
     else ids.set(at, part)
   }
 
+  const usedAnchors = new Map()
+
   for (const part of parts) {
     const at = part?.id ?? '(no id)'
 
@@ -52,12 +55,18 @@ export function validateContent({ parts, players, minRecurring = 0 }) {
       errors.push(`${at}: unknown recurrence "${part.recurrence}"`)
     }
 
-    if (part.category === 'mro') {
+    if (!SCENES.includes(part.scene)) {
+      errors.push(`${at}: unknown scene "${part.scene}"`)
+    } else if (part.category === 'mro') {
       if (part.anchor !== null) errors.push(`${at}: MRO rows must have a null anchor`)
     } else if (part.anchor == null) {
       errors.push(`${at}: installed rows must have an anchor`)
-    } else if (!anchors.has(part.anchor)) {
-      errors.push(`${at}: anchor "${part.anchor}" is not a known anchor id`)
+    } else if (!ANCHORS[part.scene].includes(part.anchor)) {
+      errors.push(`${at}: anchor "${part.anchor}" is not in scene "${part.scene}"`)
+    } else {
+      const key = `${part.scene}:${part.anchor}`
+      if (usedAnchors.has(key)) errors.push(`${at}: anchor "${part.anchor}" already used by ${usedAnchors.get(key)}`)
+      else usedAnchors.set(key, at)
     }
 
     if (part.recurrence === 'install') {

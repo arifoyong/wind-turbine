@@ -703,3 +703,36 @@ table.parts th:nth-child(4), table.parts td:nth-child(4) { width: 20%; }
   .topbar { align-items: flex-start; }
   .topbar-meta { gap: 1px; }
 }
+
+/* --- stage navigation --- */
+.stage-nav {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.stage-crumb {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stage-crumb:hover { text-decoration: underline; }
+
+.stage-sep { color: var(--muted); }
+
+.stage-current { color: var(--ink); font-weight: 600; }
+
+.ctl--back[hidden] { display: none; }

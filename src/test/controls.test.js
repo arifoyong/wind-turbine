@@ -42,26 +42,36 @@ describe('createControls', () => {
     expect(playing).toBe(false)
   })
 
-  it('reports explode, x-ray and labels with their state', () => {
+  it('reports labels and yaw with their state', () => {
     const seen = {}
     const controls = mount({
-      onExplode: value => (seen.explode = value),
-      onXray: value => (seen.xray = value),
       onLabels: value => (seen.labels = value),
+      onYaw: value => (seen.yaw = value),
     })
-    controls.update({ exploded: false, xray: false, labels: true })
-    controls.element.querySelector('[data-act="explode"]').click()
-    controls.element.querySelector('[data-act="xray"]').click()
+    controls.update({ labels: true, yawed: false })
     controls.element.querySelector('[data-act="labels"]').click()
-    expect(seen).toEqual({ explode: true, xray: true, labels: false })
+    controls.element.querySelector('[data-act="yaw"]').click()
+    expect(seen).toEqual({ labels: false, yaw: true })
   })
 
-  it('reports view presets', () => {
-    const seen = []
-    const controls = mount({ onView: view => seen.push(view) })
-    controls.element.querySelector('[data-view="nacelle"]').click()
-    controls.element.querySelector('[data-view="whole"]').click()
-    expect(seen).toEqual(['nacelle', 'whole'])
+  it('reports zoom steps and back', () => {
+    const zoom = []
+    let back = 0
+    const controls = mount({ onZoom: step => zoom.push(step), onBack: () => back++ })
+    controls.update({ stage: 'nacelle' })
+    controls.element.querySelector('[data-act="zoom-in"]').click()
+    controls.element.querySelector('[data-act="zoom-out"]').click()
+    controls.element.querySelector('[data-act="back"]').click()
+    expect(zoom).toEqual([-1, 1])
+    expect(back).toBe(1)
+  })
+
+  it('hides Back on the exterior', () => {
+    const controls = mount()
+    controls.update({ stage: 'exterior' })
+    expect(controls.element.querySelector('[data-act="back"]').hidden).toBe(true)
+    controls.update({ stage: 'tower' })
+    expect(controls.element.querySelector('[data-act="back"]').hidden).toBe(false)
   })
 
   it('names the wind in plain language', () => {

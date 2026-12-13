@@ -2,7 +2,7 @@ import { parts } from '../data/parts.js'
 import { players } from '../data/players.js'
 import { validateContent } from './validate.js'
 
-const EXPECTED_PARTS = 24
+const EXPECTED_PARTS = 26
 const MIN_RECURRING = 8
 
 const { errors } = validateContent({ parts, players, minRecurring: MIN_RECURRING })

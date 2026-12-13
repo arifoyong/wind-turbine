@@ -1,18 +1,22 @@
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import { buildMachine } from '../scene/machine.js'
-import { ANCHOR_IDS } from '../data/anchors.js'
+import { ANCHORS } from '../data/anchors.js'
 
 const machine = buildMachine()
 
 describe('buildMachine', () => {
-  it('exposes every anchor', () => {
-    for (const id of ANCHOR_IDS) expect(machine.anchors.has(id)).toBe(true)
+  it('exposes every anchor for every scene', () => {
+    for (const [scene, ids] of Object.entries(ANCHORS)) {
+      for (const id of ids) expect(machine.anchors.has(id), `${scene}:${id}`).toBe(true)
+    }
   })
 
   it('puts every anchor under the root', () => {
-    for (const id of ANCHOR_IDS) {
-      expect(machine.root.getObjectById(machine.anchors.get(id).id)).toBeTruthy()
+    for (const ids of Object.values(ANCHORS)) {
+      for (const id of ids) {
+        expect(machine.root.getObjectById(machine.anchors.get(id).id)).toBeTruthy()
+      }
     }
   })
 

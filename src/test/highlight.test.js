@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import { buildMachine } from '../scene/machine.js'
-import { setExplode } from '../scene/cutaway.js'
 import { setPartHighlight } from '../scene/highlight.js'
 
 const machine = buildMachine()
@@ -32,16 +31,10 @@ describe('setPartHighlight', () => {
     expect(() => setPartHighlight(machine, 'not-a-part')).not.toThrow()
   })
 
-  it('survives selection moved mid-explode with finite transforms', () => {
-    setExplode(machine, 0.5)
+  it('moves the highlight when the selection changes', () => {
     setPartHighlight(machine, 'gearbox')
-    expect(() => {
-      setExplode(machine, 1)
-      setPartHighlight(machine, 'generator')
-    }).not.toThrow()
-    expect(Number.isFinite(machine.anchors.get('generator').position.z)).toBe(true)
+    expect(() => setPartHighlight(machine, 'generator')).not.toThrow()
     for (const mesh of meshes('gearbox')) expect(isBlack(mesh.material.emissive)).toBe(true)
-    setExplode(machine, 0)
     setPartHighlight(machine, null)
   })
 

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { buildMachine } from '../scene/machine.js'
 import { setPartHighlight } from '../scene/highlight.js'
-import { setExplode } from '../scene/cutaway.js'
 
 const machine = buildMachine()
 const bladeMeshes = machine.anchors.get('blade').userData.meshes
@@ -31,17 +30,5 @@ describe('blade and hub anchoring', () => {
     setPartHighlight(machine, 'hub')
     expect(bladeMeshes.some(lit)).toBe(false)
     setPartHighlight(machine, null)
-  })
-})
-
-describe('explode covers tower internals', () => {
-  it('moves the cable loop and service lift', () => {
-    const cable = machine.anchors.get('cable-loop')
-    const lift = machine.anchors.get('service-lift')
-    const before = [cable.position.z, lift.position.z]
-    setExplode(machine, 1)
-    expect(cable.position.z).toBeGreaterThan(before[0])
-    expect(lift.position.z).toBeGreaterThan(before[1])
-    setExplode(machine, 0)
   })
 })
