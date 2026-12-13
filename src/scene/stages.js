@@ -61,7 +61,7 @@ export const STAGES = Object.freeze({
     label: 'Hub',
     parent: 'exterior',
     layers: [LAYERS.hubStage],
-    camera: pose([10.5, 116.5, 26], [0, 110.8, 10.2]),
+    camera: pose([12, 118, 32], [0, 110.6, 10.2]),
     parts: ['pitch-system', 'blades'],
     hint: 'Hub casting and the pitch mechanism',
   },
