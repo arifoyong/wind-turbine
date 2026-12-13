@@ -135,8 +135,11 @@ function animate(state, dt) {
   }
 
   if (stage === 'hub') {
-    applyPitch(pitchCycle(elapsed))
-    machine.rotor.rotation.z = 0
+    const angle = pitchCycle(elapsed)
+    for (const root of machine.hubRoots) {
+      root.rotation.y = angle
+      root.rotation.z = root.userData.baseRotation
+    }
     return
   }
 
@@ -256,7 +259,15 @@ function flyTo(stage) {
   cameraGoal.position.set(...stage.camera.position)
   cameraGoal.target.set(...stage.camera.target)
   cameraGoal.active = true
-  if (reduceMotion) flyCamera(1)
+
+  // A jump between stages is a cut, not a flight: flying 300 m into a nacelle
+  // reads as a broken camera for the first second.
+  if (reduceMotion || viewport.camera.position.distanceTo(cameraGoal.position) > 60) {
+    viewport.camera.position.copy(cameraGoal.position)
+    viewport.controls.target.copy(cameraGoal.target)
+    cameraGoal.active = false
+    viewport.controls.update()
+  }
 }
 
 function rebuildHotspots(stageId) {

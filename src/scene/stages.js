@@ -5,6 +5,7 @@ export const LAYERS = Object.freeze({
   hub: 4,
   'control-room': 5,
   rotor: 6,
+  hubStage: 7,
 })
 
 const pose = (position, target) => ({ position, target })
@@ -59,9 +60,9 @@ export const STAGES = Object.freeze({
     id: 'hub',
     label: 'Hub',
     parent: 'exterior',
-    layers: [LAYERS.rotor],
-    camera: pose([11, 115, 19], [0, 110, 9]),
-    parts: ['hub', 'pitch-system', 'blades'],
+    layers: [LAYERS.hubStage],
+    camera: pose([10.5, 116.5, 26], [0, 110.8, 10.2]),
+    parts: ['pitch-system', 'blades'],
     hint: 'Hub casting and the pitch mechanism',
   },
 })

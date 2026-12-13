@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { platform } from '../data/platform.js'
 import { LAYERS } from './stages.js'
 import { buildControlRoom } from './rooms.js'
+import { buildHubStage } from './hub-stage.js'
 
 const standard = (color, opts = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.15, ...opts })
@@ -519,6 +520,11 @@ export function buildMachine() {
   root.add(controlRoom.group)
   for (const [id, anchor] of controlRoom.anchors) anchors.set(id, anchor)
 
+  const hubStage = buildHubStage()
+  setLayer(hubStage.group, LAYERS.hubStage)
+  root.add(hubStage.group)
+  for (const [id, anchor] of hubStage.anchors) anchors.set(id, anchor)
+
   const nacelleInterior = new THREE.Mesh(
     new THREE.CapsuleGeometry(2.95, 10.6, 8, 24).rotateX(Math.PI / 2),
     new THREE.MeshStandardMaterial({
@@ -540,5 +546,6 @@ export function buildMachine() {
     shells: { nacelle: shellMesh, tower: tower.children.filter(child => child.name === 'tower-section') },
     internals,
     details: { frame, brake, highSpeedShaft },
+    hubRoots: hubStage.roots,
   }
 }
