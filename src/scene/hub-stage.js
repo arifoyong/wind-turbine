@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { bladeGeometry } from './blade.js'
 
 const standard = (color, opts = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.15, ...opts })
@@ -109,9 +110,12 @@ export function buildHubStage() {
     rootTube.position.y = 0.55
     pitch.add(rootTube)
 
-    const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 1.0, 5.2, 22), bladeWhite)
+    const blade = new THREE.Mesh(
+      bladeGeometry({ length: 14, sections: 14 }),
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.08 })
+    )
     blade.name = 'blade-mesh'
-    blade.position.y = 3.5
+    blade.position.y = 1.6
     pitch.add(blade)
     bladeAnchor.userData.meshes.push(blade)
 
@@ -119,25 +123,63 @@ export function buildHubStage() {
 
     /* --- motor, gearbox and pinion driving the bearing --- */
     const drive = new THREE.Group()
-    drive.position.set(1.62, 1.62, 0)
+    drive.position.set(1.72, 1.62, 0)
 
-    const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.95, 18), motorBlue)
-    motorBody.rotation.z = Math.PI / 2
-    motorBody.position.x = 0.55
-    drive.add(motorBody)
-    for (let fin = 0; fin < 6; fin++) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.03, 6, 18), motorBlue)
-      ring.rotation.y = Math.PI / 2
-      ring.position.x = 0.25 + fin * 0.13
-      drive.add(ring)
+    // Electric motor after the reference photo: finned blue body, terminal box,
+    // end shield with bolts, fan cowl and a keyed shaft driving the pinion.
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.0, 20), motorBlue)
+    body.rotation.z = Math.PI / 2
+    body.position.x = 0.5
+    drive.add(body)
+    for (let fin = 0; fin < 11; fin++) {
+      const finRing = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.03, 20), motorBlue)
+      finRing.rotation.z = Math.PI / 2
+      finRing.position.x = 0.08 + fin * 0.085
+      drive.add(finRing)
     }
 
-    const gearbox = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.46, 0.46), dark)
-    gearbox.position.x = -0.12
+    const cowl = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.3, 0.22, 20), motorBlue)
+    cowl.rotation.z = Math.PI / 2
+    cowl.position.x = 1.05
+    drive.add(cowl)
+
+    const endShield = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 20), motorBlue)
+    endShield.rotation.z = Math.PI / 2
+    endShield.position.x = -0.06
+    drive.add(endShield)
+    for (let bolt = 0; bolt < 4; bolt++) {
+      const angle = (bolt / 4) * Math.PI * 2 + Math.PI / 4
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.06, 6), steel)
+      head.rotation.z = Math.PI / 2
+      head.position.set(-0.14, Math.sin(angle) * 0.22, Math.cos(angle) * 0.22)
+      drive.add(head)
+    }
+
+    const terminal = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.3), motorBlue)
+    terminal.position.set(0.5, 0.32, 0)
+    const conduit = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.16, 10), steel)
+    conduit.position.set(0.66, 0.42, 0.02)
+    drive.add(terminal, conduit)
+
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.34, 12), steel)
+    shaft.rotation.z = Math.PI / 2
+    shaft.position.x = -0.3
+    const key = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.05), dark)
+    key.position.set(-0.3, 0.08, 0)
+    drive.add(shaft, key)
+
+    for (const side of [-1, 1]) {
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.18), motorBlue)
+      foot.position.set(0.5, -0.33, side * 0.22)
+      drive.add(foot)
+    }
+
+    const gearbox = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.44, 0.44), dark)
+    gearbox.position.x = -0.5
     drive.add(gearbox)
 
     const pinion = new THREE.Group()
-    pinion.position.set(-0.5, 0.33, 0)
+    pinion.position.set(-0.72, 0.28, 0)
     const pinionBody = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.2, 18), steel)
     pinionBody.rotation.z = Math.PI / 2
     pinion.add(pinionBody)
