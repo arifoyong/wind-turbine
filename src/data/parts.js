@@ -233,8 +233,8 @@ export const parts = [
   /* ---------------- nacelle systems ---------------- */
   {
     id: 'nacelle-cover',
-    name: 'Nacelle cover',
-    aka: ['Nacelle shell'],
+    name: 'Nacelle',
+    aka: ['Nacelle cover', 'Nacelle shell'],
     category: 'nacelle',
     scene: 'exterior',
     anchor: 'nacelle-shell',

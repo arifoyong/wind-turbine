@@ -32,7 +32,14 @@ const titleOf = id => id.replaceAll('-', ' ')
 /** Assemblies worth labelling at whole-machine zoom; the rest only when close or pointed at. */
 const MAJOR = new Set(['foundation', 'tower', 'blade', 'hub', 'nacelle-shell'])
 /** Labels that must survive de-cluttering: they are the point of their stage. */
-const ALWAYS_LABELLED = new Set(['pitch-drive', 'transformer', 'control-cabinets'])
+const ALWAYS_LABELLED = new Set([
+  'pitch-drive',
+  'transformer',
+  'control-cabinets',
+  'service-lift',
+  'nacelle-shell',
+  'anemometer',
+])
 const NEAR_DISTANCE = 130
 
 export function createHotspotLayer({
