@@ -52,8 +52,8 @@ const store = createStore({
 const side = document.querySelector('#side')
 
 const table = createTable({
-  parts: partsOfStage('exterior'),
-  onSelect: id => store.set({ selectedId: id }),
+  parts,
+  onSelect: id => enterPart(id),
   onHover: id => store.set({ hoveredId: id }),
   onFilter: ({ category, recurrence }) => store.set({ category, recurrence }),
 })
@@ -149,10 +149,6 @@ function animate(state, dt) {
     return
   }
 
-  if (stage === 'tower') {
-    const lift = machine.anchors.get('service-lift')
-    if (lift) lift.position.y = 44 + Math.sin(elapsed * 0.22) * 22
-  }
 }
 
 function pitchCycle(t) {
@@ -291,7 +287,6 @@ const render = state => {
     viewport?.camera.layers.set(stage.layers[0])
     for (const layer of stage.layers.slice(1)) viewport?.camera.layers.enable(layer)
     viewport && (viewport.controls.minDistance = state.stage === 'exterior' ? 20 : 0.8)
-    table.setParts(partsOfStage(state.stage))
     nav?.update(state.stage)
     rebuildHotspots(state.stage)
     paintedListKey = ''

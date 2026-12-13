@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { platform } from '../data/platform.js'
 import { LAYERS } from './stages.js'
-import { buildControlRoom, buildTowerShell } from './rooms.js'
+import { buildControlRoom } from './rooms.js'
 
 const standard = (color, opts = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.15, ...opts })
@@ -108,13 +108,34 @@ export function buildMachine() {
   ]
   sections.forEach(([bottom, top], index) => {
     const height = top - bottom
+    const material = standard('#aeb7c0')
     const mesh = new THREE.Mesh(
       new THREE.CylinderGeometry(radii[index][1], radii[index][0], height, 36, 1, false),
-      standard('#aeb7c0')
+      material
     )
     mesh.name = 'tower-section'
     mesh.position.y = bottom + height / 2 - Y * 0.5
     mesh.castShadow = mesh.receiveShadow = true
+
+    // A permanent inspection cut in the middle section: the lift and the cable
+    // loop live inside, and this window is what makes them visible.
+    if (index === 1) {
+      material.side = THREE.DoubleSide
+      material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 1.1)]
+      material.clipShadows = true
+
+      const inner = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.55, 2.85, height, 36, 1, true),
+        new THREE.MeshStandardMaterial({
+          color: '#3f474f',
+          side: THREE.BackSide,
+          roughness: 0.95,
+          metalness: 0.05,
+        })
+      )
+      inner.position.y = bottom + height / 2 - Y * 0.5
+      tower.add(inner)
+    }
     const flange = new THREE.Mesh(
       new THREE.TorusGeometry(radii[index][1] + 0.08, 0.14, 8, 40),
       standard('#a7aeb5')
@@ -490,14 +511,12 @@ export function buildMachine() {
     setLayer(node, LAYERS.nacelle)
   }
 
-  setLayer(cableLoop, LAYERS.tower)
-  setLayer(serviceLift, LAYERS.tower)
+  setLayer(cableLoop, LAYERS.exterior)
+  setLayer(serviceLift, LAYERS.exterior)
 
   const controlRoom = buildControlRoom()
-  const towerShell = buildTowerShell()
   setLayer(controlRoom.group, LAYERS['control-room'])
-  setLayer(towerShell, LAYERS.tower)
-  root.add(controlRoom.group, towerShell)
+  root.add(controlRoom.group)
   for (const [id, anchor] of controlRoom.anchors) anchors.set(id, anchor)
 
   const nacelleInterior = new THREE.Mesh(
