@@ -3,7 +3,7 @@
 **Date:** 2026-12-12 · **revised:** 2026-12-13
 **Status:** awaiting approval of revision 2
 **Owner:** arifoyong
-**Artifact:** `dist/wind-turbine-explorer.html` (single self-contained file)
+**Artifact:** `dist/index.html` (single self-contained file)
 
 ---
 

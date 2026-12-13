@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- One self-contained `dist/wind-turbine-explorer.html`, offline, no external requests.
+- One self-contained `dist/index.html`, offline, no external requests.
 - 4–5 MW onshore, ~130 m rotor, ~110 m hub; metric ranges prefixed `~`.
 - Exactly five exterior hotspots; no internal label on the exterior.
 - Every interior stage has breadcrumb + Back; `Escape` returns to the exterior.

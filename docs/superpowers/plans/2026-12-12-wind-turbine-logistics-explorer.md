@@ -4,7 +4,7 @@
 
 **Goal:** A single offline HTML file that lets a DHL logistics salesperson explore a 4–5 MW onshore wind turbine in 3D, read every component as freight, and see which parts generate recurring MRO flows.
 
-**Architecture:** Plain ES modules bundled by esbuild into one self-contained `dist/wind-turbine-explorer.html`. No framework: a tiny store drives a DOM table/detail panel and a three.js viewport; content lives in `src/data/*.js` as typed-by-hand records with a shared manufacturer registry.
+**Architecture:** Plain ES modules bundled by esbuild into one self-contained `dist/index.html`. No framework: a tiny store drives a DOM table/detail panel and a three.js viewport; content lives in `src/data/*.js` as typed-by-hand records with a shared manufacturer registry.
 
 **Tech Stack:** three.js, esbuild, Vitest (+ jsdom). No runtime dependencies beyond three; nothing fetched at runtime.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- **Distribution:** exactly one file, `dist/wind-turbine-explorer.html`, opens by double-click from `file://`, offline. No `<script src>`, no `href="http`, no `url(http`, no `@import`, no `fetch(`, no web fonts, no images.
+- **Distribution:** exactly one file, `dist/index.html`, opens by double-click from `file://`, offline. No `<script src>`, no `href="http`, no `url(http`, no `@import`, no `fetch(`, no web fonts, no images.
 - **Machine class:** 4–5 MW onshore, rotor ~130 m, hub ~110 m, three-section steel tower. Every size, weight and transport value describes this class.
 - **Units:** metric only. Figures are ranges prefixed with `~`, never single values presented as spec.
 - **Copy:** "Internal use only" is visible in the header; every detail panel shows `Figures are indicative ranges; manufacturers verified <date>.` No DHL logo, no service names, no pricing, no customer names.
@@ -40,7 +40,7 @@
 - Test: `src/test/build.test.js`
 
 **Interfaces:**
-- Produces: `dist/wind-turbine-explorer.html`; npm scripts `dev`, `build`, `test`, `lint`.
+- Produces: `dist/index.html`; npm scripts `dev`, `build`, `test`, `lint`.
 
 - [ ] **Step 1: Init repo and install toolchain**
 
@@ -79,7 +79,7 @@ Add `.gitignore` with `node_modules/` and `dist/`. Set `"type": "module"` in `pa
 
 - [ ] **Step 3: Write `build.mjs`**
 
-Build JS (`src/main.js`, bundle, iife, minify, `write:false`) and CSS (`src/styles.css`, bundle, minify, `write:false`) with esbuild. Read `index.html`, replace the `<link>` tag with `<style>…</style>` and the `<script type="module" src="dist/dev.js"></script>` tag with `<script>…</script>`. **Throw** if either tag is not found exactly once. Write `dist/wind-turbine-explorer.html`.
+Build JS (`src/main.js`, bundle, iife, minify, `write:false`) and CSS (`src/styles.css`, bundle, minify, `write:false`) with esbuild. Read `index.html`, replace the `<link>` tag with `<style>…</style>` and the `<script type="module" src="dist/dev.js"></script>` tag with `<script>…</script>`. **Throw** if either tag is not found exactly once. Write `dist/index.html`.
 
 - [ ] **Step 4: Write the failing test**
 
@@ -100,11 +100,11 @@ const readSrc = () => {
 let html
 beforeAll(() => {
   execFileSync('node', ['build.mjs'], { stdio: 'inherit' })
-  html = readFileSync('dist/wind-turbine-explorer.html', 'utf8')
+  html = readFileSync('dist/index.html', 'utf8')
 })
 
 describe('single-file build', () => {
-  it('exists and is one file', () => expect(existsSync('dist/wind-turbine-explorer.html')).toBe(true))
+  it('exists and is one file', () => expect(existsSync('dist/index.html')).toBe(true))
   it('has no external script or stylesheet', () => {
     expect(html).not.toMatch(/<script[^>]+src=/i)
     expect(html).not.toMatch(/<link[^>]+href=/i)
@@ -122,7 +122,7 @@ describe('single-file build', () => {
 - [ ] **Step 5: Run it and watch it fail**
 
 Run: `npx vitest run src/test/build.test.js`
-Expected: FAIL — `dist/wind-turbine-explorer.html` missing.
+Expected: FAIL — `dist/index.html` missing.
 
 - [ ] **Step 6: Build, pass, and confirm the size**
 
@@ -675,7 +675,7 @@ For five random `playerIds`, open the stored URL and confirm the company–compo
 - Test: `src/test/a11y.test.js`
 
 **Interfaces:**
-- Consumes: everything above. Produces the shippable `dist/wind-turbine-explorer.html`.
+- Consumes: everything above. Produces the shippable `dist/index.html`.
 
 - [ ] **Step 1: Write the failing a11y test**
 
@@ -712,7 +712,7 @@ Tab order: tabs → chips → table rows → controls → panel close. `Escape` 
 
 - [ ] **Step 3: Screenshot the built file at 1366×768 and 1920×1080**
 
-Open `dist/wind-turbine-explorer.html` through the browser tool (file path) in three states: default, x-ray + explode, detail panel open. Check: labels don't collide, hotspot dots sit on their parts, contrast holds against the ground, nothing is clipped. Fix and repeat.
+Open `dist/index.html` through the browser tool (file path) in three states: default, x-ray + explode, detail panel open. Check: labels don't collide, hotspot dots sit on their parts, contrast holds against the ground, nothing is clipped. Fix and repeat.
 
 - [ ] **Step 4: Verify the two risky states**
 

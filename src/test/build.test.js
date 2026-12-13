@@ -22,12 +22,12 @@ let html
 
 beforeAll(() => {
   execFileSync('node', ['build.mjs'], { stdio: 'inherit' })
-  html = readFileSync('dist/wind-turbine-explorer.html', 'utf8')
+  html = readFileSync('dist/index.html', 'utf8')
 })
 
 describe('single-file build', () => {
   it('exists and is one file', () => {
-    expect(existsSync('dist/wind-turbine-explorer.html')).toBe(true)
+    expect(existsSync('dist/index.html')).toBe(true)
   })
 
   it('has no external script or stylesheet', () => {

@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const JS_TAG = '<script type="module" src="dist/dev.js"></script>'
 const CSS_TAG = '<link rel="stylesheet" href="src/styles.css">'
-const OUT = 'dist/wind-turbine-explorer.html'
+const OUT = 'dist/index.html'
 
 const [js, css] = await Promise.all([
   build({

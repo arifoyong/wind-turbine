@@ -12,7 +12,7 @@ Not customer-facing. Manufacturer names are account leads, not endorsements.
 Open the built file — no server, no install, no internet:
 
 ```
-dist/wind-turbine-explorer.html
+dist/index.html
 ```
 
 It opens on the whole machine. Click an assembly (or any row in the list) to go inside it.
@@ -36,7 +36,7 @@ npm install
 npm run dev     # http://localhost:3000, rebuilds on save
 npm test        # 103 unit tests (Vitest + jsdom)
 npm run lint    # content check: schema, sources, scene/anchor validity
-npm run build   # lint, then writes dist/wind-turbine-explorer.html
+npm run build   # lint, then writes dist/index.html
 ```
 
 `npm run build` refuses to ship if a content record is malformed — an unknown scene, a missing
