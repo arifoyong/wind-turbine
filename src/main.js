@@ -269,10 +269,14 @@ function flyTo(stage) {
 function rebuildHotspots(stageId) {
   if (!viewport) return
   hotspotLayer?.destroy()
+  const stageParts =
+    stageId === 'exterior'
+      ? [...partsOfStage('exterior'), ...partsOfStage('control-room')]
+      : partsOfStage(stageId)
   hotspotLayer = createHotspotLayer({
     container: sceneEl,
     camera: viewport.camera,
-    parts: partsOfStage(stageId),
+    parts: stageParts,
     occluders: [],
     getSize: () => ({ width: sceneEl.clientWidth, height: sceneEl.clientHeight }),
     onSelect: enterFromHotspot,

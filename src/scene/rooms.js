@@ -29,9 +29,9 @@ export function buildControlRoom() {
   ceiling.position.y = 3.1
   group.add(floor, ceiling)
 
+  // The front wall (+z) is left open: the exterior cutaway looks straight in.
   const walls = [
     [0, 1.5, -2.7, 7.4, 3.0, 0.3],
-    [0, 1.5, 2.7, 7.4, 3.0, 0.3],
     [-3.7, 1.5, 0, 0.3, 3.0, 5.4],
     [3.7, 1.5, 0, 0.3, 3.0, 5.4],
   ]

@@ -31,10 +31,20 @@ export function buildMachine() {
 
   /* ---- structure ---- */
   const foundation = part('foundation', 0, 0, 0)
-  const pad = new THREE.Mesh(new THREE.CylinderGeometry(8.6, 9.4, 1.6, 40), standard('#8c8f92'))
+  const padMat = standard('#8c8f92')
+  const collarMat = standard('#a4a7aa')
+  // A cutaway through the base: the front of the pad is clipped away so the
+  // control room inside is visible from the isometric view.
+  const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 4.6)
+  for (const material of [padMat, collarMat]) {
+    material.clippingPlanes = [cutPlane]
+    material.side = THREE.DoubleSide
+    material.clipShadows = true
+  }
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(8.6, 9.4, 1.6, 40), padMat)
   pad.position.y = 0.8
   pad.castShadow = pad.receiveShadow = true
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.9, 1.1, 32), standard('#a4a7aa'))
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.9, 1.1, 32), collarMat)
   collar.position.y = 1.9
   collar.castShadow = true
   foundation.add(pad, collar)
@@ -577,6 +587,8 @@ export function buildMachine() {
 
   const controlRoom = buildControlRoom()
   setLayer(controlRoom.group, LAYERS['control-room'])
+  // Also visible from outside, through the cutaway in the foundation.
+  controlRoom.group.traverse(child => child.layers.enable(LAYERS.exterior))
   root.add(controlRoom.group)
   for (const [id, anchor] of controlRoom.anchors) anchors.set(id, anchor)
 

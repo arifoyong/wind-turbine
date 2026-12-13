@@ -24,6 +24,7 @@ const OFFSETS = {
   'cable-loop': [-70, 0],
   'service-lift': [46, 6],
   'slip-ring': [-86, -34],
+  'control-cabinets': [-86, -30],
 }
 
 const titleOf = id => id.replaceAll('-', ' ')
