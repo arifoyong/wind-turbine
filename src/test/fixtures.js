@@ -80,7 +80,7 @@ export const parts = [
     name: 'Blades',
     aka: ['Rotor blades'],
     category: 'structure',
-    scene: 'hub',
+    scene: 'nacelle',
     anchor: 'blade',
     related: [],
     role: 'Capture the wind and turn it into torque.',

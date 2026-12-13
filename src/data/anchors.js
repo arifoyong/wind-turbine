@@ -1,4 +1,4 @@
-export const SCENES = Object.freeze(['exterior', 'nacelle', 'control-room', 'hub'])
+export const SCENES = Object.freeze(['exterior', 'nacelle', 'control-room'])
 
 // Anchor ids are unique per scene: the same name may exist in two stages.
 export const ANCHORS = Object.freeze({
@@ -13,9 +13,10 @@ export const ANCHORS = Object.freeze({
     'yaw-drives',
     'slip-ring',
     'cooling',
+    'pitch-drive',
+    'blade',
   ],
   'control-room': ['control-cabinets', 'transformer'],
-  hub: ['pitch-drive', 'blade'],
 })
 
 export const ANCHOR_IDS = Object.freeze(Object.values(ANCHORS).flat())

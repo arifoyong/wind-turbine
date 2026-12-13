@@ -134,16 +134,12 @@ function animate(state, dt) {
     return
   }
 
-  if (stage === 'hub') {
+  if (stage === 'nacelle') {
     const angle = pitchCycle(elapsed)
     for (const { pitch, pinion } of machine.hubPitch) {
       pitch.rotation.y = angle
       pinion.rotation.x = -angle * 6
     }
-    return
-  }
-
-  if (stage === 'nacelle') {
     const shaft = machine.anchors.get('main-shaft')
     if (shaft) shaft.rotation.z = -motion.rotorAngle
     const disc = machine.details.brake.children[0]
@@ -196,7 +192,7 @@ const STAGE_FOR_ASSEMBLY = {
   foundation: 'control-room',
   'tower-sections': 'tower',
   'nacelle-cover': 'nacelle',
-  hub: 'hub',
+  hub: 'nacelle',
 }
 
 function enterFromHotspot(id) {

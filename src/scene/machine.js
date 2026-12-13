@@ -465,7 +465,7 @@ export function buildMachine() {
   for (const [id, anchor] of controlRoom.anchors) anchors.set(id, anchor)
 
   const hubStage = buildHubStage()
-  setLayer(hubStage.group, LAYERS.hubStage)
+  setLayer(hubStage.group, LAYERS.nacelle)
   root.add(hubStage.group)
   for (const [id, anchor] of hubStage.anchors) anchors.set(id, anchor)
 

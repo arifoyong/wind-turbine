@@ -33,7 +33,7 @@ export const STAGES = Object.freeze({
     label: 'Nacelle',
     parent: 'exterior',
     layers: [LAYERS.nacelle],
-    camera: pose([2.2, 111.3, 6.4], [0, 109.9, -1.8]),
+    camera: pose([9.5, 113.5, 17], [0, 110.4, 3.2]),
     parts: [
       'main-shaft',
       'main-bearing',
@@ -44,6 +44,8 @@ export const STAGES = Object.freeze({
       'yaw-system',
       'slip-ring',
       'hydraulics-cooling',
+      'pitch-system',
+      'blades',
     ],
     hint: 'Drivetrain, shaft turning at wind speed',
   },
@@ -55,15 +57,6 @@ export const STAGES = Object.freeze({
     camera: pose([4.4, 2.6, 4.6], [0, 1.2, -1.2]),
     parts: ['control-cabinets', 'transformer'],
     hint: 'Controller, transformer and the power electronics story',
-  },
-  hub: {
-    id: 'hub',
-    label: 'Hub',
-    parent: 'exterior',
-    layers: [LAYERS.hubStage],
-    camera: pose([12, 118, 32], [0, 110.6, 10.2]),
-    parts: ['pitch-system', 'blades'],
-    hint: 'Hub casting and the pitch mechanism',
   },
 })
 
