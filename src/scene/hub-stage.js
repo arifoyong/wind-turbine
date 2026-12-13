@@ -29,26 +29,36 @@ export function buildHubStage() {
   group.position.set(0, 110, 9.6)
 
   const shellGrey = standard('#98a1aa', { roughness: 0.55 })
-  const cavityGrey = new THREE.MeshStandardMaterial({
-    color: '#3f474f',
-    side: THREE.BackSide,
-    roughness: 0.95,
-  })
   const brass = standard('#c08a2e', { roughness: 0.4, metalness: 0.4 })
   const steel = standard('#6d757d', { roughness: 0.45, metalness: 0.35 })
   const dark = standard('#333b43', { roughness: 0.6, metalness: 0.3 })
   const bladeWhite = standard('#e6e9ec', { roughness: 0.6 })
   const motorBlue = standard('#2f6fa8', { roughness: 0.45 })
 
-  group.add(new THREE.Mesh(new THREE.SphereGeometry(3.05, 32, 22), cavityGrey))
-
-  const shell = new THREE.Mesh(
-    new THREE.SphereGeometry(3.2, 36, 24, Math.PI * 0.15, Math.PI * 1.7),
-    shellGrey
+  // A translucent dome rather than a sphere: the gear train stays visible
+  // through it, and it reads as a nacelle cover instead of a ball.
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(3.2, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshPhysicalMaterial({
+      color: '#b9c8d4',
+      roughness: 0.12,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.28,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
   )
-  shell.rotation.y = Math.PI / 2
-  shell.material.side = THREE.DoubleSide
-  group.add(shell)
+  group.add(dome)
+
+  const hubBase = new THREE.Mesh(new THREE.CylinderGeometry(3.15, 3.3, 0.75, 40), shellGrey)
+  hubBase.position.y = -0.38
+  group.add(hubBase)
+
+  const flange = new THREE.Mesh(new THREE.TorusGeometry(3.22, 0.12, 10, 48), steel)
+  flange.rotation.x = Math.PI / 2
+  flange.position.y = -0.05
+  group.add(flange)
 
   const pitchAnchor = new THREE.Group()
   pitchAnchor.name = 'pitch-drive'
@@ -115,7 +125,7 @@ export function buildHubStage() {
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.08 })
     )
     blade.name = 'blade-mesh'
-    blade.position.y = 1.6
+    blade.position.y = -0.55
     pitch.add(blade)
     bladeAnchor.userData.meshes.push(blade)
 
