@@ -21,7 +21,7 @@ const OFFSETS = {
   converter: [58, -12],
   transformer: [52, 14],
   cooling: [-48, -62],
-  'cable-loop': [-70, 0],
+  'cable-loop': [-104, -8],
   'service-lift': [46, 6],
   'slip-ring': [-86, -34],
   'control-cabinets': [-104, -18],
@@ -39,7 +39,11 @@ const ALWAYS_LABELLED = new Set([
   'service-lift',
   'nacelle-shell',
   'anemometer',
+  'cable-loop',
 ])
+
+/** Anchors whose dot stays clickable but whose name says nothing useful. */
+const NO_LABEL = new Set(['tower'])
 const NEAR_DISTANCE = 130
 
 export function createHotspotLayer({
@@ -195,7 +199,9 @@ export function createHotspotLayer({
             box.top < other.bottom &&
             box.bottom > other.top
         )
-        const allowed = forced || (!overlaps && (MAJOR.has(id) || entry.distance < NEAR_DISTANCE))
+        const allowed =
+          !NO_LABEL.has(id) &&
+          (forced || (!overlaps && (MAJOR.has(id) || entry.distance < NEAR_DISTANCE)))
         if (allowed) placed.push(box)
         else quiet.add(id)
       }
