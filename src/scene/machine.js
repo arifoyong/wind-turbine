@@ -8,6 +8,18 @@ import { bladeGeometry } from './blade.js'
 const standard = (color, opts = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.15, ...opts })
 
+const makeNacelleSection = ({ radius, floorY, shoulderY, length }) => {
+  const shape = new THREE.Shape()
+  shape.moveTo(-radius, floorY)
+  shape.lineTo(radius, floorY)
+  shape.lineTo(radius, shoulderY)
+  shape.absarc(0, shoulderY, radius, 0, Math.PI, false)
+  shape.closePath()
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false })
+  geometry.translate(0, 0, -length / 2)
+  return geometry
+}
+
 const Y = platform.hubHeight
 const RADIUS = platform.bladeLength
 
@@ -107,11 +119,10 @@ export function buildMachine() {
 
   const nacelle = part('nacelle-shell', 0, Y, 2, [0, 9, 0])
   const shellMesh = new THREE.Mesh(
-    new THREE.CapsuleGeometry(2.1, 10, 10, 28).rotateX(Math.PI / 2).scale(1, 1, 0.92),
+    makeNacelleSection({ radius: 3.25, floorY: -1.7, shoulderY: 1.0, length: 14.6 }),
     standard('#f1f3f5', { roughness: 0.55 })
   )
   shellMesh.name = 'nacelle-shell'
-  shellMesh.scale.set(1, 0.92, 1)
   shellMesh.castShadow = true
   nacelle.add(shellMesh)
   yaw.add(nacelle)
@@ -400,7 +411,7 @@ export function buildMachine() {
   yaw.add(cooling)
 
   // Seated on the curved rear roof: the base plate is bedded into the shell.
-  const anemometer = part('anemometer', 0, Y + 1.36, -4.2)
+  const anemometer = part('anemometer', 0, Y + 4.42, -4.2)
   const orange = () => new THREE.MeshStandardMaterial({ color: '#d9772b', roughness: 0.45, metalness: 0.25 })
   const orangeDark = () => new THREE.MeshStandardMaterial({ color: '#b45c1c', roughness: 0.5, metalness: 0.25 })
   const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 0.28, 14), orangeDark())
@@ -607,18 +618,12 @@ export function buildMachine() {
 
   // A flat floor with rounded walls curving to the top: a D-shaped cross-section
   // extruded along the nacelle. The base is level, the ceiling arches.
-  const roomProfile = new THREE.Shape()
-  const roomR = 3.4
-  const floorY = -1.7
-  roomProfile.moveTo(-roomR, floorY)
-  roomProfile.lineTo(roomR, floorY)
-  roomProfile.absarc(0, floorY, roomR, 0, Math.PI, false)
-
-  const roomGeometry = new THREE.ExtrudeGeometry(roomProfile, {
-    depth: 14.4,
-    bevelEnabled: false,
+  const roomGeometry = makeNacelleSection({
+    radius: 3.05,
+    floorY: -1.55,
+    shoulderY: 0.95,
+    length: 14.0,
   })
-  roomGeometry.translate(0, 0, -7.2)
 
   const nacelleInterior = new THREE.Mesh(
     roomGeometry,
