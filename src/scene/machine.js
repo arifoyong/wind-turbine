@@ -586,10 +586,16 @@ export function buildMachine() {
 
   const controlRoom = buildControlRoom()
   setLayer(controlRoom.group, LAYERS['control-room'])
+  controlRoom.group.position.set(0, 1.2, 0.4)
   // Also visible from outside, through the cutaway in the foundation.
   controlRoom.group.traverse(child => child.layers.enable(LAYERS.exterior))
   root.add(controlRoom.group)
   for (const [id, anchor] of controlRoom.anchors) anchors.set(id, anchor)
+
+  // The base stage shows the tower shell, lift, cables and pad around the room.
+  for (const node of [cableLoop, serviceLift, tower, pad, collar]) {
+    node.traverse(child => child.layers.enable(LAYERS['control-room']))
+  }
 
   const hubStage = buildHubStage()
   setLayer(hubStage.group, LAYERS.nacelle)
