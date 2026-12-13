@@ -60,7 +60,7 @@ describe('buildMachine', () => {
 
   it('mounts the anemometer on the nacelle roof rather than in the air', () => {
     const mast = machine.anchors.get('anemometer')
-    expect(mast.position.y - 110).toBeLessThan(2.2)
+    expect(mast.position.y).toBeGreaterThan(113.8)
     expect(mast.children.length).toBeGreaterThanOrEqual(5)
   })
 
@@ -70,10 +70,12 @@ describe('buildMachine', () => {
       child => child.geometry?.type === 'CylinderGeometry' && child.position.y < 0
     )
     const plateBottom = mast.position.y + plate.position.y - plate.geometry.parameters.height / 2
-    // Rear cap: sphere centre local z = -4.6, radius 2.1, y squashed by 0.92.
-    const dz = Math.abs(mast.position.z - 2 + 4.6)
-    const roof = 110 + Math.sqrt(2.1 ** 2 - dz ** 2) * 0.92
-    expect(plateBottom).toBeLessThan(roof)
+    // D-section shell top is 110 + shoulder (1.0) + roof radius (3.25).
+    const roof = 114.25
+    expect(roof - plateBottom).toBeGreaterThanOrEqual(0)
+    expect(roof - plateBottom).toBeLessThan(0.25)
+    const instrumentTop = mast.position.y + 1.52 + 0.09
+    expect(instrumentTop).toBeGreaterThan(roof + 1)
   })
 
   it('uses a long nacelle with a flat base and rounded roof', () => {
