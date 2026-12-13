@@ -399,11 +399,12 @@ export function buildMachine() {
   cooling.add(hpuTank, coolerCore, hpuMotor, accumulator)
   yaw.add(cooling)
 
-  const anemometer = part('anemometer', 0, Y + 1.72, -4.2)
+  // Seated on the curved rear roof: the base plate is bedded into the shell.
+  const anemometer = part('anemometer', 0, Y + 1.36, -4.2)
   const orange = () => new THREE.MeshStandardMaterial({ color: '#d9772b', roughness: 0.45, metalness: 0.25 })
   const orangeDark = () => new THREE.MeshStandardMaterial({ color: '#b45c1c', roughness: 0.5, metalness: 0.25 })
-  const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.1, 14), orangeDark())
-  mastBase.position.y = 0.05
+  const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 0.28, 14), orangeDark())
+  mastBase.position.y = -0.06
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.5, 12), orange())
   mast.position.y = 0.78
   const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 8), orange())

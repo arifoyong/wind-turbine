@@ -64,6 +64,18 @@ describe('buildMachine', () => {
     expect(mast.children.length).toBeGreaterThanOrEqual(5)
   })
 
+  it('seats the anemometer into the curved nacelle roof', () => {
+    const mast = machine.anchors.get('anemometer')
+    const plate = mast.children.find(
+      child => child.geometry?.type === 'CylinderGeometry' && child.position.y < 0
+    )
+    const plateBottom = mast.position.y + plate.position.y - plate.geometry.parameters.height / 2
+    // Rear cap: sphere centre local z = -4.6, radius 2.1, y squashed by 0.92.
+    const dz = Math.abs(mast.position.z - 2 + 4.6)
+    const roof = 110 + Math.sqrt(2.1 ** 2 - dz ** 2) * 0.92
+    expect(plateBottom).toBeLessThan(roof)
+  })
+
   it('builds a ribbed generator body', () => {
     const generator = machine.anchors.get('generator')
     expect(generator.children.length).toBeGreaterThanOrEqual(12)
