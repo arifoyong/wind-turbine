@@ -54,7 +54,7 @@ export const STAGES = Object.freeze({
     label: 'Control room',
     parent: 'exterior',
     layers: [LAYERS['control-room']],
-    camera: pose([2.4, 1.5, 3.2], [0, 1.0, -0.6]),
+    camera: pose([7.5, 3.6, 7.5], [0, 3.2, 0.4]),
     parts: ['control-cabinets', 'transformer'],
     hint: 'Controller, transformer and the power electronics story',
   },

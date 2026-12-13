@@ -86,7 +86,7 @@ export function buildControlRoom() {
   transformer.add(tank, radiator, bushings)
 
   // Scaled to sit inside the base of the tower, behind the inspection cut.
-  group.scale.setScalar(0.68)
+  group.scale.setScalar(0.92)
 
   return { group, anchors }
 }

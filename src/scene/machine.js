@@ -536,6 +536,7 @@ export function buildMachine() {
 
   const serviceLift = part('service-lift', 1.05, 46, 0, [0, 0, 5])
   const car = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 1.1), standard('#3d6b52'))
+  car.position.y = 8.5
   const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 40, 0.08), standard('#6d787f'))
   rail.position.set(-1.1, 0, 0)
   serviceLift.add(car, rail)
