@@ -400,22 +400,24 @@ export function buildMachine() {
   yaw.add(cooling)
 
   const anemometer = part('anemometer', 0, Y + 1.72, -4.2)
-  const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.1, 14), standard('#8d959e'))
+  const orange = () => new THREE.MeshStandardMaterial({ color: '#d9772b', roughness: 0.45, metalness: 0.25 })
+  const orangeDark = () => new THREE.MeshStandardMaterial({ color: '#b45c1c', roughness: 0.5, metalness: 0.25 })
+  const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.1, 14), orangeDark())
   mastBase.position.y = 0.05
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.5, 12), standard('#9aa2ab'))
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.5, 12), orange())
   mast.position.y = 0.78
-  const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 8), standard('#9aa2ab'))
+  const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 8), orange())
   brace.rotation.x = Math.PI / 4
   brace.position.set(0, 0.35, 0.32)
-  const cupHub = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), standard('#d9dde1'))
+  const cupHub = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), orangeDark())
   cupHub.position.y = 1.52
   for (let index = 0; index < 3; index++) {
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.03), standard('#c3c8cd'))
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.03), orange())
     arm.position.y = 1.52
     arm.rotation.y = (index / 3) * Math.PI * 2
     arm.position.x = Math.cos((index / 3) * Math.PI * 2) * 0.26
     arm.position.z = -Math.sin((index / 3) * Math.PI * 2) * 0.26
-    const cup = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), standard('#e8ebee'))
+    const cup = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), orange())
     cup.position.set(
       Math.cos((index / 3) * Math.PI * 2) * 0.5,
       1.52,
@@ -423,7 +425,7 @@ export function buildMachine() {
     )
     anemometer.add(arm, cup)
   }
-  const vane = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.7), standard('#c3c8cd'))
+  const vane = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.7), orange())
   vane.position.set(0.28, 1.05, 0)
   anemometer.add(mastBase, mast, brace, cupHub, vane)
   yaw.add(anemometer)
