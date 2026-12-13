@@ -379,31 +379,42 @@ export function buildMachine() {
 
   const yawDrives = part('yaw-drives', 0, Y - 2.7, 0)
   const ringR = 2.3
+  // A cylinder's default axis is Y, so no rotation is needed for a flat ring.
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(ringR, ringR, 0.26, 48), standard('#8d959e'))
-  ring.rotation.x = Math.PI / 2
   yawDrives.add(ring)
   for (let tooth = 0; tooth < 60; tooth++) {
     const angle = (tooth / 60) * Math.PI * 2
-    const block = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.3), standard('#6d757d'))
+    const block = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.08), standard('#6d757d'))
     block.position.set(Math.cos(angle) * (ringR + 0.06), 0, Math.sin(angle) * (ringR + 0.06))
     block.rotation.y = -angle
     yawDrives.add(block)
   }
   for (const side of [-1, 1]) {
-    const pinion = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.28, 16), standard('#3f474f'))
-    pinion.rotation.x = Math.PI / 2
-    pinion.position.set(side * (ringR + 0.24), 0.05, 0)
+    // The pinion is a vertical gear standing on the ring, axis along Y.
+    const pinion = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.5, 16), standard('#3f474f'))
+    pinion.position.set(side * (ringR + 0.24), 0.25, 0)
+    for (let tooth = 0; tooth < 12; tooth++) {
+      const angle = (tooth / 12) * Math.PI * 2
+      const block = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.08), standard('#3f474f'))
+      block.position.set(
+        side * (ringR + 0.24) + Math.cos(angle) * 0.26,
+        0.25,
+        Math.sin(angle) * 0.26
+      )
+      block.rotation.y = -angle
+      yawDrives.add(block)
+    }
     const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.0, 18), standard('#2f6fa8'))
     motor.rotation.z = Math.PI / 2
-    motor.position.set(side * (ringR + 0.9), 0.05, 0)
+    motor.position.set(side * (ringR + 0.9), 0.25, 0)
     for (let fin = 0; fin < 4; fin++) {
       const finRing = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.04, 18), standard('#2f6fa8'))
       finRing.rotation.z = Math.PI / 2
-      finRing.position.set(side * (ringR + 0.62 + fin * 0.16), 0.05, 0)
+      finRing.position.set(side * (ringR + 0.62 + fin * 0.16), 0.25, 0)
       yawDrives.add(finRing)
     }
     const terminal = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.28), standard('#2f6fa8'))
-    terminal.position.set(side * (ringR + 0.9), 0.4, 0)
+    terminal.position.set(side * (ringR + 0.9), 0.6, 0)
     yawDrives.add(pinion, motor, terminal)
   }
   yaw.add(yawDrives)
