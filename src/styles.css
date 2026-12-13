@@ -469,8 +469,8 @@ td.moves {
 }
 
 .hotspot.is-occluded .hotspot-chip {
-  opacity: 0;
-  pointer-events: none;
+  opacity: 0.4;
+  pointer-events: auto;
 }
 
 .hotspot-layer[data-labels="off"] .hotspot-chip {
@@ -479,6 +479,25 @@ td.moves {
 
 .hotspot.is-quiet .hotspot-chip {
   opacity: 0;
+}
+
+/* The pitch system is a named component in the nacelle room: make its marker
+   stand out and never let it be suppressed. */
+.hotspot[data-anchor="pitch-drive"] {
+  width: 16px;
+  height: 16px;
+}
+
+.hotspot[data-anchor="pitch-drive"] .hotspot-dot {
+  background: #c08a2e;
+  box-shadow: 0 0 0 4px rgba(192, 138, 46, 0.28);
+}
+
+.hotspot[data-anchor="pitch-drive"] .hotspot-chip {
+  opacity: 1 !important;
+  font-weight: 600;
+  color: #6d5000;
+  border-color: rgba(192, 138, 46, 0.6);
 }
 
 

@@ -10,7 +10,7 @@ const OFFSETS = {
   tower: [-58, 40],
   blade: [-46, -30],
   hub: [30, -26],
-  'pitch-drive': [42, 18],
+  'pitch-drive': [-96, -26],
   'main-shaft': [-64, -46],
   'main-bearing': [-76, -14],
   gearbox: [-8, -52],
