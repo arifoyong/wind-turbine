@@ -19,18 +19,20 @@ const OFFSETS = {
   'yaw-drives': [28, 38],
   anemometer: [46, 22],
   converter: [58, -12],
-  transformer: [-92, 8],
+  transformer: [52, 14],
   cooling: [-48, -62],
   'cable-loop': [-70, 0],
   'service-lift': [46, 6],
   'slip-ring': [-86, -34],
-  'control-cabinets': [-86, -30],
+  'control-cabinets': [-104, -18],
 }
 
 const titleOf = id => id.replaceAll('-', ' ')
 
 /** Assemblies worth labelling at whole-machine zoom; the rest only when close or pointed at. */
 const MAJOR = new Set(['foundation', 'tower', 'blade', 'hub', 'nacelle-shell'])
+/** Labels that must survive de-cluttering: they are the point of their stage. */
+const ALWAYS_LABELLED = new Set(['pitch-drive', 'transformer', 'control-cabinets'])
 const NEAR_DISTANCE = 130
 
 export function createHotspotLayer({
@@ -177,7 +179,8 @@ export function createHotspotLayer({
         const rect = chip.getBoundingClientRect()
         if (rect.width === 0) continue
         const box = { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
-        const forced = id === selectedId || id === hoveredId
+        const forced =
+          id === selectedId || id === hoveredId || ALWAYS_LABELLED.has(id)
         const overlaps = placed.some(
           other =>
             box.left < other.right &&
